@@ -48,6 +48,7 @@ const OPEN_TO_ANY_USER = {
   'updates.js GET /status': 'requireAdmin in the controller',
   'updates.js POST /install': 'requireAdmin in the controller',
   // Safe for any signed-in user.
+  'errorLogs.js POST /client': 'a screen reports its own crash (rate-limited, plan §10.3)',
   'backup.js GET /status': 'whether a restore is running, so every screen can pause',
   'bugReports.js POST /': 'anyone can report a bug',
   'holidays.js GET /': 'the shop\'s public holiday list',

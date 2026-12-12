@@ -6,6 +6,45 @@ const {
   getErrorDef,
 } = require('../../shared/errorCodes');
 const { checkEscalation } = require('./escalationService');
+const fs = require('fs');
+const path = require('path');
+
+// Where errors go when the database can't take them (plan §10.3): one JSON
+// line each, in the app's log folder. The diagnostics bundle includes it.
+function fallbackFile() {
+  const dir = process.env.MAHALI_LOG_DIR || path.resolve(__dirname, '..', '..', 'logs');
+  return path.join(dir, 'errors-fallback.jsonl');
+}
+const FALLBACK_MAX_BYTES = 5 * 1024 * 1024;
+
+function writeFallback(entry) {
+  try {
+    const file = fallbackFile();
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    try {
+      if (fs.statSync(file).size > FALLBACK_MAX_BYTES) fs.renameSync(file, `${file}.1`);
+    } catch (_e) { /* no file yet */ }
+    fs.appendFileSync(file, `${JSON.stringify(entry)}\n`);
+    return true;
+  } catch (err) {
+    console.error('[errorLogService] could not write the fallback error file', err.message);
+    return false;
+  }
+}
+
+const cut = (v, n) => (v == null ? v : String(v).slice(0, n));
+
+// error_logs.request_id arrives with migration 074; errors can be logged at
+// boot before migrations run.
+let requestIdColumn = null;
+async function hasRequestIdColumn() {
+  if (requestIdColumn === true) return true;
+  const { rows } = await query(
+    `SELECT 1 FROM information_schema.columns WHERE table_name = 'error_logs' AND column_name = 'request_id'`,
+  );
+  requestIdColumn = rows.length > 0;
+  return requestIdColumn;
+}
 
 // Append-only error log writer. Called from the global error handler and
 // from process-level handlers for uncaught exceptions.
@@ -20,6 +59,7 @@ async function logError({
   endpoint = null,
   method = null,
   stackTrace = null,
+  requestId = null,
 }) {
   const def = getErrorDef(code);
   const sev =
@@ -29,23 +69,27 @@ async function logError({
     sev === 'error' || sev === 'critical' ? stackTrace || null : null;
 
   try {
+    const withRequestId = requestId ? await hasRequestIdColumn() : false;
     const { rows } = await query(
       `INSERT INTO error_logs
          (code, message, details, severity, source, user_id, pc_identifier,
-          endpoint, method, stack_trace)
-       VALUES ($1,$2,$3::jsonb,$4,$5,$6,$7,$8,$9,$10)
+          endpoint, method, stack_trace${withRequestId ? ', request_id' : ''})
+       VALUES ($1,$2,$3::jsonb,$4,$5,$6,$7,$8,$9,$10${withRequestId ? ',$11' : ''})
        RETURNING id, code, severity, created_at`,
       [
-        code,
+        // Trimmed to the column sizes: an over-long URL or PC name must not
+        // turn into a lost error.
+        cut(code, 100),
         message,
         details ? JSON.stringify(details) : null,
-        sev,
-        source,
+        cut(sev, 20),
+        cut(source, 30),
         userId,
-        pcIdentifier,
-        endpoint,
-        method,
+        cut(pcIdentifier, 50),
+        cut(endpoint, 200),
+        cut(method, 10),
         storeStack,
+        ...(withRequestId ? [String(requestId).slice(0, 64)] : []),
       ],
     );
 
@@ -61,7 +105,14 @@ async function logError({
 
     return rows[0];
   } catch (err) {
+    // The worst moments (database down) used to leave no record at all.
     console.warn('[errorLogService] failed to persist error log', err.message);
+    writeFallback({
+      at: new Date().toISOString(),
+      code, message, severity: sev, source, userId, pcIdentifier, endpoint, method, requestId,
+      details, stackTrace: stackTrace || null,
+      notSavedBecause: err.message,
+    });
     return null;
   }
 }
@@ -423,6 +474,7 @@ function classifyError(err) {
 }
 
 module.exports = {
+  fallbackFile,
   logError,
   listErrors,
   getErrorById,

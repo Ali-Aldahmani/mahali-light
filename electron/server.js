@@ -194,6 +194,7 @@ async function start({ P, cfg, codec, onStatus = () => {} }) {
     MAHALI_INSTALL_ID: c.installId,
     MAHALI_SERVER_PC_ID: c.pcIdentifier,
     MAHALI_DATA_DIR: P.root,
+    // Error fallback file + diagnostics bundle read the app's log folder.
     MAHALI_LOG_DIR: P.logs,
     SETUP_CODE_FILE: path.join(P.root, 'setup-code.txt'),
     MAHALI_APP_VERSION: app.getVersion(),

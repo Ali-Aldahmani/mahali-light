@@ -3,6 +3,7 @@
 import { Component, type ReactNode } from 'react';
 import ErrorFallback from './errors/ErrorFallback';
 import { addBreadcrumb } from '@/services/breadcrumbService';
+import { reportClientError } from '@/services/errorLogService';
 
 type Props = { children: ReactNode; onReset?: () => void };
 type State = { error: Error | null };
@@ -23,6 +24,7 @@ export default class ErrorBoundary extends Component<Props, State> {
       componentStack: errorInfo?.componentStack?.slice(0, 500),
     });
     console.error('[ErrorBoundary]', error, errorInfo);
+    reportClientError(error, { componentStack: errorInfo?.componentStack });
   }
 
   handleReset = () => {

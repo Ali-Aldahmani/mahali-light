@@ -1,5 +1,5 @@
 const { z } = require('zod');
-const { ok, parsePagination } = require('../utils/response');
+const { ok, created, parsePagination } = require('../utils/response');
 const { AppError, ERROR_CODES } = require('../../shared/errorCodes');
 const errorLogService = require('../services/errorLogService');
 const { getRecentEscalations } = require('../services/escalationService');
@@ -92,4 +92,75 @@ async function cleanup(req, res, next) {
   }
 }
 
-module.exports = { list, getOne, resolve, cleanup };
+// ---------------------------------------------------------------------
+// Client-side errors (plan §10.3): React error boundaries on tills and the
+// desktop shell report here, so browser crashes are saved too.
+// ---------------------------------------------------------------------
+const clientErrorSchema = z.object({
+  message: z.string().min(1).max(2000),
+  stack: z.string().max(8000).optional().nullable(),
+  componentStack: z.string().max(4000).optional().nullable(),
+  url: z.string().max(500).optional().nullable(),
+  source: z.enum(['web', 'desktop', 'hardware-agent']).optional(),
+  digest: z.string().max(100).optional().nullable(),
+  appVersion: z.string().max(40).optional().nullable(),
+});
+
+async function ingestClient(req, res, next) {
+  try {
+    const body = clientErrorSchema.parse(req.body || {});
+    const stack = [body.stack, body.componentStack ? `Component stack:${body.componentStack}` : null].filter(Boolean).join('\n\n') || null;
+    const saved = await errorLogService.logError({
+      code: ERROR_CODES.CLIENT_RUNTIME_ERROR,
+      message: body.message,
+      details: { url: body.url || null, digest: body.digest || null, appVersion: body.appVersion || null, userAgent: String(req.headers['user-agent'] || '').slice(0, 300) },
+      severity: 'error',
+      source: body.source || 'web',
+      userId: req.user?.id || null,
+      pcIdentifier: req.headers['x-pc-identifier'] || null,
+      endpoint: body.url || null,
+      method: 'CLIENT',
+      stackTrace: stack,
+      requestId: req.id || null,
+    });
+    created(res, { saved: Boolean(saved), id: saved?.id || null });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// ---------------------------------------------------------------------
+// Diagnostics bundle (plan §10.4) — Admin only: holds stack traces and logs.
+// ---------------------------------------------------------------------
+const diagnosticsService = require('../services/diagnosticsService');
+const { isAdminActor } = require('../../shared/authzPolicy');
+
+async function exportDiagnostics(req, res, next) {
+  try {
+    if (!isAdminActor(req.user)) {
+      throw new AppError(ERROR_CODES.AUTH_NO_PERMISSION, 'Only an Admin can export diagnostics.', { status: 403 });
+    }
+    const { files, filename } = await diagnosticsService.build({
+      from: req.query.from || null,
+      to: req.query.to || null,
+      pcIdentifier: req.headers['x-pc-identifier'] || null,
+    });
+    await logActivity({
+      entityType: 'error_log',
+      entityId: null,
+      action: 'errors.diagnostics_exported',
+      performedBy: req.user.id,
+      newValue: { files: files.map((f) => f.name), from: req.query.from || null, to: req.query.to || null },
+    });
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Cache-Control', 'no-store');
+    await diagnosticsService.streamZip(files, res);
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = {
+  ingestClient,
+  exportDiagnostics, list, getOne, resolve, cleanup };

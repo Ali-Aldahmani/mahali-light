@@ -1,12 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
+import { AlertTriangle, ChevronDown, ChevronRight, Download, RefreshCw } from 'lucide-react';
 import PageHeader from '@/components/ui/PageHeader';
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
 import RequirePermission from '@/components/guards/RequirePermission';
 import ReportExportBar from '@/components/reports/ReportExportBar';
+import { downloadDiagnostics } from '@/services/errorLogService';
 import {
   listErrorLogs,
   resolveErrorLog,
@@ -38,6 +39,19 @@ function ErrorLogsAdminPageInner() {
   const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+
+  const exportDiagnostics = async () => {
+    setExporting(true);
+    try {
+      await downloadDiagnostics(7);
+    } catch (err: any) {
+      toast.error(err?.message || 'Export failed.');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -107,6 +121,9 @@ function ErrorLogsAdminPageInner() {
             </Button>
             <Button variant="secondary" onClick={cleanup}>
               Cleanup 90d
+            </Button>
+            <Button onClick={exportDiagnostics} disabled={exporting} title="One file for support: last 7 days of errors with stack traces, versions, license and logs">
+              <Download size={14} /> {exporting ? 'Preparing…' : 'Export diagnostics'}
             </Button>
             <ReportExportBar
               type="error_logs"
@@ -223,9 +240,19 @@ function ErrorLogsAdminPageInner() {
             )}
             {!loading &&
               rows.map((r) => (
-                <tr key={r.id} className="border-t border-border">
+                <Fragment key={r.id}>
+                <tr className="border-t border-border">
                   <td className="px-3 py-2 whitespace-nowrap text-xs">
-                    {formatDateTime(r.created_at)}
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-1 hover:text-accent"
+                      onClick={() => setOpenId(openId === r.id ? null : r.id)}
+                      aria-expanded={openId === r.id}
+                      aria-label="Show details"
+                    >
+                      {openId === r.id ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+                      {formatDateTime(r.created_at)}
+                    </button>
                   </td>
                   <td className="px-3 py-2 font-mono text-xs">{r.code}</td>
                   <td className="px-3 py-2 max-w-md truncate" title={r.message}>
@@ -247,6 +274,27 @@ function ErrorLogsAdminPageInner() {
                     )}
                   </td>
                 </tr>
+                {openId === r.id && (
+                  <tr className="bg-surface-2/40">
+                    <td colSpan={6} className="px-3 py-3 text-xs">
+                      <div className="mb-2 flex flex-wrap gap-x-6 gap-y-1 text-ink-muted">
+                        <span>Source: {r.source || '—'}</span>
+                        <span>{r.method || ''} {r.endpoint || ''}</span>
+                        {r.request_id && <span>Request id: <span className="font-mono">{r.request_id}</span></span>}
+                      </div>
+                      <p className="mb-2 whitespace-pre-wrap break-words text-ink">{r.message}</p>
+                      {r.stack_trace ? (
+                        <pre className="max-h-72 overflow-auto rounded-card border border-border bg-surface p-2 font-mono text-[11px] leading-snug text-ink">{r.stack_trace}</pre>
+                      ) : (
+                        <p className="text-ink-muted">No stack trace (saved only for errors and critical faults).</p>
+                      )}
+                      {r.details && (
+                        <pre className="mt-2 max-h-40 overflow-auto rounded-card border border-border bg-surface p-2 font-mono text-[11px] text-ink-muted">{JSON.stringify(r.details, null, 2)}</pre>
+                      )}
+                    </td>
+                  </tr>
+                )}
+                </Fragment>
               ))}
           </tbody>
         </table>

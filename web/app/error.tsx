@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { addBreadcrumb } from '@/services/breadcrumbService';
+import { reportClientError } from '@/services/errorLogService';
 
 // Next's own route-segment error boundary. This sits at the root of app/,
 // so — unlike the manually-placed <ErrorBoundary> that only wraps the
@@ -19,6 +20,7 @@ export default function RootError({
   useEffect(() => {
     addBreadcrumb('react_error', { message: error?.message, digest: error?.digest });
     console.error('[app/error.tsx]', error);
+    reportClientError(error, { digest: error?.digest });
   }, [error]);
 
   return (
@@ -26,7 +28,7 @@ export default function RootError({
       <AlertTriangle size={40} className="text-warning" />
       <h1 className="mt-4 text-lg font-semibold text-ink">Something went wrong</h1>
       <p className="mt-1 max-w-md text-sm text-ink-muted">
-        The error has been logged automatically. Try reloading this page.
+        The error has been reported. Try reloading this page.
       </p>
       <button
         type="button"

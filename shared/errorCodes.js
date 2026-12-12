@@ -138,6 +138,7 @@ const ERROR_CODES = {
 
   // Generic (legacy)
   INTERNAL_ERROR: 'INTERNAL_ERROR',
+  CLIENT_RUNTIME_ERROR: 'CLIENT_RUNTIME_ERROR',
   RATE_LIMIT_EXCEEDED: 'RATE_LIMIT_EXCEEDED',
   NETWORK_ERROR: 'NETWORK_ERROR',
 };
@@ -533,6 +534,11 @@ const ERROR_DEFS = {
   [ERROR_CODES.INTERNAL_ERROR]: {
     message: 'Something went wrong on the server.',
     status: 500,
+    severity: 'error',
+  },
+  [ERROR_CODES.CLIENT_RUNTIME_ERROR]: {
+    message: 'A screen crashed on a till or browser.',
+    status: 400,
     severity: 'error',
   },
   [ERROR_CODES.RATE_LIMIT_EXCEEDED]: {

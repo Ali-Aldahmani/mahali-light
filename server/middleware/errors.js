@@ -40,7 +40,11 @@ async function errorHandler(err, req, res, _next) {
   if (status >= 500 || req.user) {
     errorLogService.logError({
       code,
-      message,
+      // The reply to the till stays generic; the saved row keeps the real
+      // cause, or every unexpected fault reads the same in the log (§10.2).
+      message: status >= 500 && !(err instanceof AppError) && err?.message
+        ? String(err.message).slice(0, 2000)
+        : message,
       details,
       severity,
       source: 'api',
@@ -49,6 +53,7 @@ async function errorHandler(err, req, res, _next) {
       endpoint: req.originalUrl || req.path,
       method: req.method,
       stackTrace: stack,
+      requestId: req.id || null,
     }).catch((logErr) => {
       console.error('[error] could not record error log:', logErr?.message || logErr);
     });
