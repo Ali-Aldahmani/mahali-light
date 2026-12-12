@@ -6,6 +6,21 @@ _Drafted 23 Nov 2026 against `main` @ 331c4f9 (v1.11.0). Licensing, code protect
 >
 > **How to read this.** Sections 1–3 are context (repo today, target architecture, audit prerequisites). **Section 4 is the phase plan** — the ordered build sequence; each phase points to its design detail. Sections 5–7 are cross-cutting (what changes, risks, order at a glance). **Sections 8–11 are the design reference** the phases link to. Nothing in 8–11 is a separate track; it is detail pulled out of the phases so each phase stays short.
 
+## Status — 12 Dec 2026 (branch `feat/electron-desktop`)
+
+| Phase | State | Commit |
+|---|---|---|
+| 0–2 Spike, shell, server-mode runtime | done | ce868f3 |
+| 3 Offline licensing | done | 66b1310 |
+| 4–5 Till mode, native features | done | e098a83 |
+| 6 Installer, code protection, updates | done (installer built, not yet installed on a clean PC) | 66ff0e4 |
+| 7 Restore from file · diagnostics · transactional audit (§11.1) | done; §11.2 hash chain not built (optional) | e59bfb5, bfecd04, 45aaeb7 |
+| 8 Import an existing installation | done | 7ae8e38 |
+| 9 Testing & pilot | automated tests green; **needs the owner**: key pair, code-signing certificate, clean-VM install, pilot shop. Electron end-to-end (Playwright) not built | — |
+| 10 Online licensing + portals | not started (after the offline MVP is in shops; separate repos) | — |
+
+Before the first shop build: `node tools/licensing/keygen.js` on your own PC and commit only `server/licensing/public-key.pem` (the build refuses to run without it); add the code-signing certificate as the `WINDOWS_CSC_LINK` / `WINDOWS_CSC_KEY_PASSWORD` repository secrets (without it Windows SmartScreen warns on install). The CI PostgreSQL 16.6 download link was checked and works.
+
 ## 1. Where the repo is today
 
 | Piece | Today | Notes for Electron |
