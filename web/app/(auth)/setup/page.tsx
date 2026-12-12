@@ -15,6 +15,7 @@ import {
 import { toast } from '@/store/toastStore';
 import { useSetupStore } from '@/store/setupStore';
 import PhoneField from '@/components/ui/PhoneField';
+import SetupImportPanel from '@/components/setup/SetupImportPanel';
 import { passwordProblem } from '@/lib/auth/password';
 
 const TOTAL = 8;
@@ -26,6 +27,7 @@ export default function SetupWizardPage() {
   // Typed by the operator from the server log / setup-code.txt — the
   // server no longer hands it to whoever opens this page.
   const [setupToken, setSetupToken] = useState('');
+  const [importing, setImporting] = useState(false);
   const [verifyingCode, setVerifyingCode] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [connOk, setConnOk] = useState(false);
@@ -208,6 +210,21 @@ export default function SetupWizardPage() {
     }
   }
 
+  if (step === 1 && importing) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-bg px-6 py-10">
+        <SetupImportPanel
+          setupToken={setupToken.trim()}
+          onBack={() => setImporting(false)}
+          onDone={() => {
+            useSetupStore.getState().setCompleted(true);
+            router.replace('/login');
+          }}
+        />
+      </div>
+    );
+  }
+
   if (step === 1) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-bg px-6">
@@ -238,6 +255,24 @@ export default function SetupWizardPage() {
               className="w-full rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
             >
               {verifyingCode ? 'Checking…' : 'Get started →'}
+            </button>
+            <button
+              type="button"
+              disabled={!setupToken.trim() || verifyingCode}
+              onClick={async () => {
+                setVerifyingCode(true);
+                try {
+                  await verifySetupCode(setupToken);
+                  setImporting(true);
+                } catch (err: any) {
+                  toast.error(err?.message || 'That setup code is not valid.');
+                } finally {
+                  setVerifyingCode(false);
+                }
+              }}
+              className="w-full rounded-lg border border-border px-6 py-3 text-sm font-medium text-ink hover:bg-surface-2 disabled:opacity-60"
+            >
+              Import from an existing installation (backup file)
             </button>
           </form>
         </div>

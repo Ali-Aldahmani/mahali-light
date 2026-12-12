@@ -609,6 +609,14 @@ async function prepareArchive(filePath, restoreDir, { secret } = {}) {
         err.code = 'BIZ_BACKUP_FILE_INVALID';
         throw err;
       }
+      // Signed with a different backup key. That is tampering only if it
+      // should have been ours: our own shop, or the key the operator typed.
+      // A backup from another installation (moving from Docker or an old
+      // PC) is signed with that installation's key: "cannot check here".
+      if (check.hmac === 'invalid' && !secret) {
+        const ours = await manifest.currentIdentity();
+        if (!found.shopId || found.shopId !== ours.shopId) check.hmac = 'unchecked';
+      }
       if (check.hmac === 'invalid') {
         const err = new Error('This backup was changed after it was made (its signature does not match). It will not be restored.');
         err.code = 'BIZ_BACKUP_FILE_INVALID';

@@ -109,4 +109,4 @@ async function verify(manifest, dir, { secret = process.env.MAHALI_BACKUP_SECRET
   return { ok: problems.length === 0, problems, hmac };
 }
 
-module.exports = { NAME, FORMAT, build, write, verify, canonical, currentIdentity, sha256File, appVersion };
+module.exports = { NAME, FORMAT, build, write, verify, canonical, hmacOf, currentIdentity, sha256File, appVersion };

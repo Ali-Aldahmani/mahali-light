@@ -24,7 +24,30 @@ const SIGNATURE_TEXT: Record<string, string> = {
   unsigned: 'Not signed (made without a backup key).',
 };
 
-export default function RestoreFromFileCard() {
+type Api = {
+  check: (file: File, backupKey?: string, onProgress?: (p: number) => void) => Promise<RestoreFileVerdict>;
+  confirm: (uploadId: string, acceptRisks: boolean) => Promise<any>;
+  cancel: (uploadId: string) => Promise<any>;
+};
+const DEFAULT_API: Api = {
+  check: checkRestoreFile,
+  confirm: (id, accept) => confirmRestoreFile(id, accept),
+  cancel: cancelRestoreFile,
+};
+
+export default function RestoreFromFileCard({
+  api = DEFAULT_API,
+  title = 'Restore from a file',
+  intro = 'Use a backup file from a USB stick or another PC (for example when moving the shop to a new computer). The file is checked first. Nothing changes until you confirm.',
+  stopNotice = 'All tills are signed out and the POS stops while restoring. Type RESTORE to continue.',
+  onQueued,
+}: {
+  api?: Api;
+  title?: string;
+  intro?: string;
+  stopNotice?: string;
+  onQueued?: () => void;
+} = {}) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [backupKey, setBackupKey] = useState('');
@@ -35,7 +58,7 @@ export default function RestoreFromFileCard() {
   const [busy, setBusy] = useState(false);
 
   const reset = async () => {
-    if (verdict?.uploadId) await cancelRestoreFile(verdict.uploadId).catch(() => {});
+    if (verdict?.uploadId) await api.cancel(verdict.uploadId).catch(() => {});
     setVerdict(null);
     setFile(null);
     setAccepted(false);
@@ -49,7 +72,7 @@ export default function RestoreFromFileCard() {
     setBusy(true);
     setProgress(0);
     try {
-      setVerdict(await checkRestoreFile(file, backupKey.trim() || undefined, setProgress));
+      setVerdict(await api.check(file, backupKey.trim() || undefined, setProgress));
     } catch (err: any) {
       toast.error(err?.message || 'The file could not be checked.');
     } finally {
@@ -62,8 +85,9 @@ export default function RestoreFromFileCard() {
     if (!verdict?.uploadId) return;
     setBusy(true);
     try {
-      await confirmRestoreFile(verdict.uploadId, verdict.status === 'needs_confirm' ? accepted : false);
-      toast.success('Restore scheduled. Everyone is being warned; it starts in 2 minutes.');
+      await api.confirm(verdict.uploadId, verdict.status === 'needs_confirm' ? accepted : false);
+      if (onQueued) onQueued();
+      else toast.success('Restore scheduled. Everyone is being warned; it starts in 2 minutes.');
       setVerdict(null);
       setFile(null);
       setTyped('');
@@ -82,12 +106,9 @@ export default function RestoreFromFileCard() {
     <section className="card p-5">
       <header className="mb-3 flex items-center gap-2">
         <FileUp size={16} className="text-accent" />
-        <h2 className="text-sm font-semibold text-ink">Restore from a file</h2>
+        <h2 className="text-sm font-semibold text-ink">{title}</h2>
       </header>
-      <p className="mb-4 text-sm text-ink-muted">
-        Use a backup file from a USB stick or another PC (for example when moving the shop to a new
-        computer). The file is checked first. Nothing changes until you confirm.
-      </p>
+      <p className="mb-4 text-sm text-ink-muted">{intro}</p>
 
       {!verdict && (
         <div className="space-y-3">
@@ -156,7 +177,7 @@ export default function RestoreFromFileCard() {
           {verdict.status !== 'rejected' && (
             <div className="space-y-2">
               <p className="flex items-center gap-2 text-error">
-                <AlertTriangle size={14} /> All tills are signed out and the POS stops while restoring. Type RESTORE to continue.
+                <AlertTriangle size={14} /> {stopNotice}
               </p>
               <Input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="RESTORE" autoComplete="off" />
             </div>

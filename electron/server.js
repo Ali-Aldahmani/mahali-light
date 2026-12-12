@@ -191,6 +191,8 @@ async function start({ P, cfg, codec, onStatus = () => {} }) {
     MAHALI_HTTP_REDIRECT_PORT: httpPort ? String(httpPort) : '',
     TRUSTED_PROXIES: '',
     MAHALI_DESKTOP: '1',
+    // After a restore the API exits; the supervisor starts it on the new data.
+    MAHALI_RESTART_AFTER_RESTORE: '1',
     MAHALI_INSTALL_ID: c.installId,
     MAHALI_SERVER_PC_ID: c.pcIdentifier,
     MAHALI_DATA_DIR: P.root,

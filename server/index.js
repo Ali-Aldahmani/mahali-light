@@ -218,6 +218,7 @@ async function bootstrap() {
   app.use('/api/auth/login', authLimiter);
   app.use('/api/setup/verify-code', setupLimiter);
   app.use('/api/setup/complete', setupLimiter);
+  app.use('/api/setup/import', setupLimiter);
   app.use('/api', apiLimiter);
 
   // Security headers via helmet.

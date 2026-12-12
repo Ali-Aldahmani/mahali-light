@@ -181,6 +181,8 @@ describe.skipIf(!enabled)('restore from an uploaded file', () => {
   });
 
   it('warns about a different shop and needs the risks accepted', async () => {
+    // Only a warning when this installation has data to lose.
+    const { rows: [p] } = await db.query(`INSERT INTO products (name) VALUES ('Existing stock') RETURNING id`);
     const dir = await unpack(ownArchive);
     const m = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
     delete m.hmac;
@@ -196,6 +198,7 @@ describe.skipIf(!enabled)('restore from an uploaded file', () => {
     expect(refused.status).toBe(409);
     await request(app).delete(`/api/backup/restore-from-file/${r.body.data.uploadId}`).auth(token, { type: 'bearer' });
     expect((await confirm(r.body.data.uploadId, { acceptRisks: true })).status).toBe(404);
+    await db.query(`DELETE FROM products WHERE id = $1`, [p.id]);
   });
 
   it('restores its own backup after confirmation, replacing (not merging) uploads', async () => {

@@ -188,6 +188,7 @@ Features that make the product safe to run unattended in a real shop and support
 ### Phase 8 — Migrate existing Docker shops · [uses §9]
 - One-shot migration tool in the server-mode first-run wizard: "Import from an existing installation" accepting a backup archive made by the current backup feature (DB dump + uploads + config) and restoring it into the bundled PostgreSQL — reuses `server/backup/backupService.js` restore path. **It runs through the Phase 7 restore-from-file validation gate (§9)** (today there is no upload-to-restore endpoint; restore only works from a `backup_jobs` row whose file is on local disk). The same path serves moving a shop to a new licensed PC.
 - Document the cut-over: back up in Docker → install Electron server → import → point tills at the new server → stop containers.
+- **Done:** wizard button "Import from an existing installation" (`POST /api/setup/import`, setup code instead of an Admin sign-in, only while setup is unfinished); the desktop API restarts itself after a restore (`MAHALI_RESTART_AFTER_RESTORE`) so migrations run on older backups. A backup signed with another installation's key is "cannot check here" (warning), not "tampered"; "different shop" warns only when this install has data. Guide: [MIGRATING_TO_DESKTOP.md](MIGRATING_TO_DESKTOP.md).
 
 ### Phase 9 — Testing and pilot rollout
 - Keep the existing Vitest suites (483 server tests) unchanged and green.
@@ -377,8 +378,10 @@ The app already records a strong audit trail (`activity_log` via `server/utils/a
 ### 11.1 Guaranteed (transactional) audit writes on critical paths
 - `logActivity` without a `client` is **best-effort** — a failed insert only `console.warn`s while the business action still commits, so a DB blip can drop the entry silently.
 - Audit every financial / security-critical mutation (sales, returns, payments, price/stock edits, permission & role changes, user lifecycle) with the **transactional form** (`client` passed), so the audit row commits or rolls back with the change. Sweep the critical controllers/services to confirm they all do; add a test that a rolled-back business op leaves no orphan audit row and a committed one always has its row.
+- **Done:** money, stock/cost, price and security mutations now pass `client` (see commit "critical changes and their audit entries commit together"); test `tests/integration/auditTransactional.test.js`.
 
 ### 11.2 Tamper-evident audit chain (optional, reuses the licensing key)
 - `activity_log` is an ordinary table — append-only by convention only; DB access could alter/delete rows undetectably.
+- *Status: not built.* Note: a shop holds only the licensing **public** key, so checkpoints cannot be signed with the vendor key on site; they would need a per-shop key (like the backup HMAC) or upload to the vendor (online phase).
 - Add a lightweight hash chain: each row stores `prev_hash` + `row_hash = H(prev_hash || canonical row)`. Periodically **sign the latest `row_hash`** with the Ed25519 private key (section 8) and keep the signed checkpoints. Verifying the chain then detects any insert/edit/delete after the fact.
 - Scope: turn on only if the audit trail must stand as *proof* (disputes, compliance, licensing/support claims). Not required for basic operation.

@@ -92,7 +92,9 @@ async function preflight({ filePath, originalName, userId, secret }) {
     }
     const ours = await manifest.currentIdentity();
     summary.sameShop = Boolean(m.shopId && ours.shopId && m.shopId === ours.shopId);
-    if (!summary.sameShop) {
+    // On an empty install (a new PC, the first-run import) every backup is
+    // "from another shop": only worth a warning when there is data to lose.
+    if (!summary.sameShop && await currentHasShopData()) {
       warnings.push(`This backup is from a different shop${m.shopName ? ` ("${m.shopName}")` : ''}, made ${m.createdAt ? new Date(m.createdAt).toISOString().slice(0, 16).replace('T', ' ') : 'at an unknown time'}${m.appVersion ? ` by v${m.appVersion}` : ''}.`);
     }
     if (m.verification.hmac === 'unsigned' || m.verification.hmac === 'unchecked') {
@@ -139,15 +141,31 @@ function claim({ uploadId, userId, acceptRisks }) {
   return p;
 }
 
-async function run({ claimed, uploadId, userId, confirmDelaySeconds }) {
-  return backupService.restoreExtracted({
+async function run({ claimed, uploadId, userId, confirmDelaySeconds, source = 'file' }) {
+  const result = await backupService.restoreExtracted({
     restoreDir: claimed.dir,
     entityId: uploadId,
     label: claimed.verdict.summary.fileName || 'uploaded file',
     userId,
     confirmDelaySeconds,
-    source: 'file',
+    source,
   });
+  scheduleRestartAfterRestore();
+  return result;
 }
 
-module.exports = { preflight, claim, run, drop, workRoot, _pending: pending };
+// A restored database needs a fresh API process (migrations for an older
+// backup, caches, pools). The desktop app's supervisor restarts the API when
+// it exits, so it can do that itself; Docker/PM2 installs keep the
+// "restart the server" message instead.
+function scheduleRestartAfterRestore({ exit = process.exit, delayMs = 3000 } = {}) {
+  if (process.env.MAHALI_RESTART_AFTER_RESTORE !== '1') return false;
+  const t = setTimeout(() => {
+    console.log('[restore] restarting the API to load the restored database');
+    exit(0);
+  }, delayMs);
+  if (typeof t.unref === 'function') t.unref();
+  return true;
+}
+
+module.exports = { preflight, claim, run, drop, workRoot, scheduleRestartAfterRestore, _pending: pending };
