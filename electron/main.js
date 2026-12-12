@@ -23,6 +23,7 @@ const server = require('./server');
 const client = require('./client');
 const log = require('./lib/log');
 const { machineCodec } = require('./lib/dpapi');
+const updater = require('./updater');
 
 const SMOKE = process.argv.includes('--smoke'); // CI / self-test: start, load, report, quit
 // Development only: load a running `next dev` instead of starting anything.
@@ -38,6 +39,18 @@ if (process.env.BYTECRA_DATA_DIR) app.setPath('userData', path.join(P.root, 'pro
 let mainWindow = null;
 let tray = null;
 let quitting = false;
+let updates = null;
+
+// Stop the server cleanly, then run `then` (e.g. the update installer).
+async function quitThen(then) {
+  quitting = true;
+  await server.stop().catch((err) => log.error('stop before update', err));
+  then();
+}
+
+function updateTrayItems(info) {
+  return info ? [{ label: `Install update ${info.version} (restarts)…`, click: () => updates?.installNow() }] : [];
+}
 
 const cfg = () => config.load(P.config);
 
@@ -282,12 +295,14 @@ async function start2(win) {
     }
     const url = posOrigin(cfg());
     await win.loadURL(`${url}/`);
+    updates = updater.init({ cfg, P, server, quit: quitThen, onReady: (info) => buildTray([...server.trayItems({ P, cfg }), ...updateTrayItems(info)]) });
     if (SMOKE) return smokeCheck(win, url);
     return undefined;
   }
 
   // client (till)
   buildTray();
+  updates = updater.init({ cfg, P, server, quit: quitThen, onReady: (info) => buildTray(updateTrayItems(info)) });
   if (!c.serverHost || !c.pinnedCaFingerprint) {
     await win.loadURL(localPage('connect.html'));
     if (SMOKE) return smokeReport({ ok: true, stage: 'connect-page' });

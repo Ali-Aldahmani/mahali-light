@@ -117,3 +117,62 @@ jobs:
 
       - name: Run tests
         run: pytest -v
+
+  # Windows desktop installer (docs/ELECTRON_MIGRATION_PLAN.md Phase 6).
+  # Runs on version tags after the main build/test job. Builds the protected
+  # app (obfuscated, Electron fuses locked), bundles PostgreSQL,
+  # signs it when a certificate is configured, and attaches the installer +
+  # latest.yml to the release so installed desktops update themselves.
+  desktop:
+    name: Windows desktop installer
+    runs-on: windows-latest
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    permissions:
+      contents: write
+    env:
+      PG_ZIP_URL: https://get.enterprisedb.com/postgresql/postgresql-16.6-1-windows-x64-binaries.zip
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm --prefix web ci
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: '1'
+
+      - name: PostgreSQL 16 binaries
+        shell: pwsh
+        run: |
+          Invoke-WebRequest $env:PG_ZIP_URL -OutFile pg.zip
+          Expand-Archive pg.zip -DestinationPath pgzip
+          echo "PG_DIR=$PWD\pgzip\pgsql" >> $env:GITHUB_ENV
+
+      # Desktop-only tests that need Windows (DPAPI, real PostgreSQL manager,
+      # licensing fingerprint) — the full suite already ran in `build`.
+      - name: Desktop unit tests
+        run: npx vitest run tests/unit/electron tests/unit/licensing.test.js tests/unit/licensingTools.test.js tests/unit/tlsCertAndPinning.test.js
+        env:
+          BYTECRA_TEST_PG_BIN: ${{ env.PG_DIR }}\bin
+
+      - name: Build installer
+        run: node scripts/build-desktop.js --pg-dir "${{ env.PG_DIR }}"
+        env:
+          CSC_LINK: ${{ secrets.WINDOWS_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CSC_KEY_PASSWORD }}
+
+      - name: Attach installer to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist-desktop/BytecraPOS-Setup-*.exe
+            dist-desktop/BytecraPOS-Setup-*.exe.blockmap
+            dist-desktop/latest.yml
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,9 +1,8 @@
-!macro customHeader
-  !system "echo Building Bytecra POS Installer"
-!macroend
+; Bytecra POS — NSIS additions (electron-builder include).
+; Data lives in C:\ProgramData\BytecraPOS (electron/lib/paths.js), never in
+; the install folder, so updates and reinstalls keep the shop's data.
 
 !macro customInit
-  ; Require Windows 10+ (NT 10.0)
   ${IfNot} ${AtLeastWin10}
     MessageBox MB_OK|MB_ICONSTOP "Bytecra POS requires Windows 10 or later."
     Abort
@@ -11,19 +10,25 @@
 !macroend
 
 !macro customInstall
+  SetShellVarContext all
   CreateDirectory "$APPDATA\BytecraPOS"
-  CreateDirectory "$APPDATA\BytecraPOS\backups"
-  CreateDirectory "$APPDATA\BytecraPOS\uploads"
-  CreateDirectory "$APPDATA\BytecraPOS\logs"
-
-  FileOpen $0 "$APPDATA\BytecraPOS\version.txt" w
-  FileWrite $0 "${VERSION}"
-  FileClose $0
+  ; The app runs as the signed-in Windows user; let any user on this PC run
+  ; the server (BUILTIN\Users = S-1-5-32-545, modify, inherited).
+  nsExec::ExecToLog 'icacls "$APPDATA\BytecraPOS" /grant *S-1-5-32-545:(OI)(CI)M /T /Q'
+  ; Tills reach the server over the shop network (HTTPS 443 / fallback 8443,
+  ; HTTP 80 redirect). Private/domain networks only, never public Wi-Fi.
+  nsExec::ExecToLog 'netsh advfirewall firewall delete rule name="Bytecra POS"'
+  nsExec::ExecToLog 'netsh advfirewall firewall add rule name="Bytecra POS" dir=in action=allow protocol=TCP localport=80,443,8443 profile=private,domain'
 !macroend
 
 !macro customUnInstall
-  MessageBox MB_YESNO "Remove all store data and backups from this PC?" IDYES removeData IDNO skipData
-  removeData:
-    RMDir /r "$APPDATA\BytecraPOS"
-  skipData:
+  nsExec::ExecToLog 'netsh advfirewall firewall delete rule name="Bytecra POS"'
+  ; Updates also run the uninstaller: never touch data then.
+  ${IfNot} ${isUpdated}
+    SetShellVarContext all
+    MessageBox MB_YESNO|MB_ICONEXCLAMATION|MB_DEFBUTTON2 "Also DELETE this shop's database, backups and license from this PC?$\r$\n$\r$\nChoose No to keep them (recommended). This cannot be undone." IDYES removeData IDNO skipData
+    removeData:
+      RMDir /r "$APPDATA\BytecraPOS"
+    skipData:
+  ${EndIf}
 !macroend

@@ -459,11 +459,9 @@ process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
 // Electron desktop: the supervisor runs the API in a utilityProcess and asks
 // it to stop with a message (Windows has no SIGTERM to send).
-if (process.parentPort) {
-  process.parentPort.on('message', (e) => {
-    if (e?.data?.type === 'shutdown') shutdown('parent');
-  });
-}
+// It also asks for update preflight checks and a pre-update backup
+// (utils/desktopChannel.js).
+require('./utils/desktopChannel').attach({ onShutdown: () => shutdown('parent') });
 
 bootstrap().catch((err) => {
   console.error('[server] failed to start', err);

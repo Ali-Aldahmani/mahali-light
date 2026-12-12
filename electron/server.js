@@ -22,6 +22,28 @@ let supervisor = null;
 let pg = null;
 let running = false;
 let lastStatus = 'stopped';
+let apiChild = null;
+const pending = new Map();
+let nextId = 1;
+
+// Ask the API over the utilityProcess channel (server/utils/desktopChannel.js).
+function ask(action, payload = {}, timeoutMs = 30 * 60 * 1000) {
+  if (!apiChild) return Promise.reject(new Error('The server is not running'));
+  const id = nextId++;
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => { pending.delete(id); reject(new Error(`${action} timed out`)); }, timeoutMs);
+    pending.set(id, { resolve, reject, t });
+    apiChild.postMessage({ type: 'request', id, action, payload });
+  });
+}
+
+function onApiMessage(msg) {
+  if (msg?.type !== 'reply' || !pending.has(msg.id)) return;
+  const p = pending.get(msg.id);
+  pending.delete(msg.id);
+  clearTimeout(p.t);
+  if (msg.ok) p.resolve(msg.result); else p.reject(new Error(msg.error || 'failed'));
+}
 
 function appRoot() {
   // Dev: the repo. Packaged: resources/app(.asar).
@@ -194,13 +216,19 @@ async function start({ P, cfg, codec, onStatus = () => {} }) {
       const entry = name === 'api' ? apiEntry() : webEntry();
       const child = utilityProcess.fork(entry, [], {
         env: name === 'api' ? apiEnv : webEnv,
-        cwd: path.dirname(entry),
+        // Never a folder inside app.asar (not a real directory).
+        cwd: name === 'api' ? P.root : path.dirname(entry),
         stdio: 'pipe',
         serviceName: `Bytecra POS ${name}`,
       });
       writers[name] = writers[name] || log.writer(name);
       child.stdout?.on('data', writers[name]);
       child.stderr?.on('data', writers[name]);
+      if (name === 'api') {
+        apiChild = child;
+        child.on('message', onApiMessage);
+        child.on('exit', () => { if (apiChild === child) apiChild = null; });
+      }
       return child;
     },
   });
@@ -265,6 +293,7 @@ function trayItems({ P, cfg }) {
 }
 
 module.exports = {
+  ask,
   start,
   stop,
   health,

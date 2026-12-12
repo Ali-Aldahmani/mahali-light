@@ -2,7 +2,7 @@
 
 _Drafted 23 Nov 2026 against `main` @ 331c4f9 (v1.11.0). Licensing, code protection, restore-from-file, diagnostics and audit hardening added and re-ordered into phases 12 Dec 2026._
 
-> **Scope.** The desktop build ships three things together: (a) the **Electron conversion** (one installer, server/till modes), (b) a **licensing + activation** system with an admin portal and (c) **code protection** (shipped code compiled to bytecode). Along the way it closes operational gaps found by reading the current code: backup restore-from-file, backup scheduler catch-up, diagnostics export, and audit-trail hardening.
+> **Scope.** The desktop build ships three things together: (a) the **Electron conversion** (one installer, server/till modes), (b) a **licensing + activation** system with an admin portal and (c) **code protection** (shipped code obfuscated, Electron fuses). Along the way it closes operational gaps found by reading the current code: backup restore-from-file, backup scheduler catch-up, diagnostics export, and audit-trail hardening.
 >
 > **How to read this.** Sections 1–3 are context (repo today, target architecture, audit prerequisites). **Section 4 is the phase plan** — the ordered build sequence; each phase points to its design detail. Sections 5–7 are cross-cutting (what changes, risks, order at a glance). **Sections 8–11 are the design reference** the phases link to. Nothing in 8–11 is a separate track; it is detail pulled out of the phases so each phase stays short.
 
@@ -18,7 +18,7 @@ _Drafted 23 Nov 2026 against `main` @ 331c4f9 (v1.11.0). Licensing, code protect
 | Printing | `hardware-agent/` — localhost HTTP service on each till for silent thermal printing | Electron does this natively (`webContents.print({ silent })`). Keep the agent for plain-browser tills. |
 | Updates | `scripts/applyUpdate.js` swaps files then kills the container's PID 1 | Replace with `electron-updater`. **MVP:** keep the existing GitHub-releases check (`updateCheckService.js`). **Online phase:** point `electron-updater` at `partner.edaratech.com/updates/`, gated by a valid license (section 8). |
 | Licensing | None today. Closest existing pieces: first-run setup code (`server/services/setupTokenService.js`) and the update check (`server/services/updateCheckService.js`). | New `server/licensing/` verify module + `mint.js` generator. Server PC is licensed; tills are not. See section 8. |
-| Code protection | Source runs in the clear | Customer build compiles `server/` + `electron/` to V8 bytecode (`bytenode`); licensing files obfuscated first. Your repo stays plain source. See section 8.5. |
+| Code protection | Source runs in the clear | Customer build obfuscates `server/` + `electron/` (licensing with the strongest settings) and locks the Electron runtime with fuses. Your repo stays plain source. See section 8.5. |
 | Earlier Electron | Removed in f8f50dc (`electron/main.js`, `preload.js`, `config/appConfig.js`, `updater.js`). | Good starting point: config validation, cert pinning, IPC list. `web/` still guards every `window.electron?.` call (`web/types/global.d.ts`, `web/lib/config.ts`, `web/services/printService.ts` …). |
 
 ## 2. Target architecture — one installer, two modes
@@ -175,8 +175,8 @@ PDF generation on the server: switch `server/services/pdfService.js` to `puppete
   - Server: download → run the pre-upgrade preflight (F-MIG-01) → wait until no drawer session is open or the manager confirms → maintenance mode + broadcast to tills → automatic backup → graceful shutdown of children → install → restart; migrations run at boot (`runMigrations`) behind the newer-schema boot guard. Keep the previous installer for rollback.
   - Clients: shell updates are rare (UI comes from the server). The API rejects a client whose `X-App-Version` shell is below a minimum and the client shows "Please update".
 - Code-sign the installer (unsigned POS installers get blocked by SmartScreen/antivirus).
-- **Bytecode step (section 8.5):** a pre-build script copies `server/` + `electron/` to a temp tree, obfuscates the licensing files, compiles everything to `.jsc` with the **same Electron version being shipped**, rewrites entry points, and packages that tree — never the plain source. `npm run dev` stays on plain source.
-- CI: restore a `windows-latest` job in `.github/workflows/release.yml` that runs tests, builds `web`, compiles the bytecode, and publishes the installer.
+- **Protection step (section 8.5):** `scripts/build-desktop.js` copies `server/`, `shared/` and `electron/` to `build-desktop/app`, installs production dependencies, obfuscates the code, and packages that tree, never the plain source. `npm run dev` stays on plain source. See [DESKTOP_BUILD.md](DESKTOP_BUILD.md).
+- CI: restore a `windows-latest` job in `.github/workflows/release.yml` that runs tests, builds `web`, runs the protection step, and publishes the installer.
 
 ### Phase 7 — Data safety & supportability · [design: §9, §10, §11]
 Features that make the product safe to run unattended in a real shop and supportable from afar. Largely server-side and Electron-independent — can land on `main` early, but must be in the build before the pilot.
@@ -239,13 +239,13 @@ Adds the network path; reuses the **same key pair, license format and verify cod
 | 3 | **Licensing (offline MVP)** — server refuses to run unlicensed | Verify round-trip (key-pair + `mint.js`) can be prototyped in parallel with Phase 0 |
 | 4 | Client (till) mode — needs F-FE-01/05/06 first | — |
 | 5 | Native features (printing, PDF) | — |
-| 6 | Packaging, code protection (bytecode §8.5) & updates | — |
+| 6 | Packaging, code protection (§8.5) & updates | — |
 | 7 | **Data safety & supportability** (restore-from-file, diagnostics, audit hardening) | Yes — server-side, can land on `main` early; must be in the build before pilot |
 | 8 | Migrate existing Docker shops (uses Phase 7 restore-from-file) | — |
 | 9 | Testing & pilot — **ship the offline MVP to first paid shops** | — |
 | 10 | Online licensing + portals (partner + admin) | Separate repo; after MVP is in real shops |
 
-**Critical path, one line:** audit prereqs → server runs on one PC → **server refuses to run without a valid offline license** → tills → native printing → signed + bytecode installer → data-safety & diagnostics features → pilot (ship offline MVP) → online portals.
+**Critical path, one line:** audit prereqs → server runs on one PC → **server refuses to run without a valid offline license** → tills → native printing → signed, protected installer → data-safety & diagnostics features → pilot (ship offline MVP) → online portals.
 
 ---
 
@@ -284,11 +284,13 @@ Expiry handling (never lock data): warning banner 14 days out → after expiry (
 
 ### 8.5 Code protection (customer build)
 Repo stays plain source; the customer build is protected by the packaging step (Phase 6):
-- `server/` business logic → **bytenode** `.jsc` (V8 bytecode).
-- `electron/licensing/` → **javascript-obfuscator then bytenode** (hardest to read/patch).
+- **V8 bytecode (bytenode) was dropped** after testing in Phase 6. Electron 45's V8 checks a hash of the original source text before it accepts cached bytecode, so a `.jsc` file without its source is always rejected. This happened in both the main process and the utilityProcess.
+- `server/`, `shared/` and `electron/` main-process code → **javascript-obfuscator**, light settings (renamed identifiers, encoded string table, no control-flow flattening, so the POS stays fast).
+- `server/licensing/` → **javascript-obfuscator, strong settings** (control-flow flattening, dead code, RC4 string table): the hardest part to read or patch.
+- **Electron fuses** on the shipped exe: no `ELECTRON_RUN_AS_NODE`, no `NODE_OPTIONS`, no `--inspect`, only the bundled `app.asar` loads, and its integrity is checked (a patched asar is refused). Without these, anyone could run or debug the shipped code as plain Node.
 - `web/` → Next.js production build already minifies; runs in the browser, can't be fully hidden.
 - Whole installer → **code-signed + sha512** verified by `electron-updater`.
-- Honest limit: bytecode deters casual copying, not a skilled cracker. The real leverage is that **updates + portal require a valid license**, so a cracked copy gets neither. Don't over-invest in anti-crack.
+- Honest limit: obfuscation deters casual copying, not a skilled cracker. The real leverage is that **updates + portal require a valid license**, so a cracked copy gets neither. Don't over-invest in anti-crack.
 
 ### 8.6 Portals
 - **`admin.edaratech.com`** (private, vendor login) — the license ledger + database.
