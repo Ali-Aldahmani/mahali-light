@@ -54,10 +54,11 @@ async function getBrowser() {
       '--font-render-hinting=none',
     ],
   };
-  // Docker / custom Chromium: PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
-  if (process.env.PUPPETEER_EXECUTABLE_PATH) {
-    launchOpts.executablePath = process.env.PUPPETEER_EXECUTABLE_PATH;
-  }
+  // Docker / custom Chromium: PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium.
+  // Windows desktop: the Edge (or Chrome) already on the PC, so the app
+  // doesn't ship a second ~170 MB Chromium (utils/browserPath.js).
+  const executablePath = require('../utils/browserPath').findBrowser();
+  if (executablePath) launchOpts.executablePath = executablePath;
   browserPromise = puppeteer.launch(launchOpts);
   // A failed launch must not stay cached, or every PDF fails until a restart.
   browserPromise.catch(() => {
@@ -559,6 +560,23 @@ async function generateReceiptPDF(invoiceId) {
   return { path: toRelative(file), absPath: file };
 }
 
+// HTML for native printing on the desktop app: the till prints this page
+// directly (Electron webContents.print, silent, to the chosen printer)
+// instead of a PDF — no PDF engine needed on the till.
+async function invoicePrintHtml(invoiceId) {
+  const data = await fetchInvoice(invoiceId);
+  return injectCsp(renderInvoiceHtml(data, getStoreSettings()));
+}
+
+async function receiptPrintHtml(invoiceId) {
+  const data = await fetchInvoice(invoiceId);
+  const settings = getStoreSettings();
+  const widthMm = settings.print?.thermalWidthMm || 80;
+  const html = await renderReceiptHtml(data, settings);
+  const page = `<style>@page { size: ${widthMm}mm auto; margin: 0 }</style>`;
+  return { html: injectCsp(html.replace(/(<head[^>]*>)/i, `$1${page}`)), widthMm };
+}
+
 // -- purchase order PDF --------------------------------------------------
 
 async function fetchPurchaseOrder(poId) {
@@ -846,6 +864,8 @@ module.exports = {
   generateInvoicePDF,
   generateInvoicePDFSafe,
   generateReceiptPDF,
+  invoicePrintHtml,
+  receiptPrintHtml,
   generatePurchaseOrderPDF,
   generatePurchaseOrderPDFSafe,
   fetchPurchaseOrder,

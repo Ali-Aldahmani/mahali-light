@@ -10,7 +10,7 @@
 // Business logic never moves in here; this file only starts, supervises and
 // shows things.
 
-const { app, BrowserWindow, ipcMain, Menu, Tray, dialog, shell, session, powerSaveBlocker, safeStorage, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, Tray, dialog, shell, session, powerSaveBlocker, nativeImage } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -22,6 +22,7 @@ const { registerNativeIpc } = require('./native');
 const server = require('./server');
 const client = require('./client');
 const log = require('./lib/log');
+const { machineCodec } = require('./lib/dpapi');
 
 const SMOKE = process.argv.includes('--smoke'); // CI / self-test: start, load, report, quit
 // Development only: load a running `next dev` instead of starting anything.
@@ -30,6 +31,9 @@ const isTrustedUrl = (url, c, o) => gateTrusted(url, c, o) || Boolean(DEV_URL &&
 const posOrigin = (c) => (DEV_URL ? originOf(DEV_URL) : gatePosOrigin(c));
 const P = ensureDirs(dataPaths());
 log.init(P.logs);
+// A custom data folder (tests, a second instance) gets its own Chromium
+// profile, so its single-instance lock and storage are separate too.
+if (process.env.BYTECRA_DATA_DIR) app.setPath('userData', path.join(P.root, 'profile'));
 
 let mainWindow = null;
 let tray = null;
@@ -227,6 +231,9 @@ function registerIpc() {
 async function smokeReport(result) {
   const file = process.env.BYTECRA_SMOKE_REPORT || path.join(P.logs, 'smoke.json');
   fs.writeFileSync(file, JSON.stringify(result, null, 2));
+  // Keep serving for a while (e.g. so a till smoke run can connect).
+  const hold = Number(process.env.BYTECRA_SMOKE_HOLD_MS || 0);
+  if (hold > 0) await new Promise((r) => setTimeout(r, hold));
   quitting = true;
   app.quit();
 }
@@ -259,10 +266,8 @@ async function start() {
 async function start2(win) {
   const c = cfg();
   if (c.mode === 'server') {
-    const codec = {
-      encrypt: (s) => (safeStorage.isEncryptionAvailable() ? safeStorage.encryptString(s) : Buffer.from(s)),
-      decrypt: (b) => (safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(b) : b.toString()),
-    };
+    // DPAPI machine scope, not safeStorage (per-user key) — lib/dpapi.js.
+    const codec = machineCodec();
     await win.loadURL(localPage('status.html', { message: 'Starting the server…' }));
     buildTray(server.trayItems({ P, cfg }));
     if (!SMOKE && app.isPackaged) app.setLoginItemSettings({ openAtLogin: true });
@@ -292,6 +297,7 @@ async function start2(win) {
   const reachable = await client.probeHealth(c);
   if (!reachable) {
     await win.loadURL(localPage('offline.html', { server: url }));
+    if (SMOKE) return smokeReport({ ok: false, stage: 'offline' });
     return undefined;
   }
   await win.loadURL(`${url}/`);
@@ -303,8 +309,9 @@ async function smokeCheck(win, url) {
   // Give the client-side app a moment to render, then report what loaded.
   await new Promise((r) => setTimeout(r, 4000));
   const info = await win.webContents.executeJavaScript(
-    '({ href: location.href, title: document.title, hasBridge: !!window.electron, mode: window.electron && window.electron.mode, text: document.body.innerText.slice(0, 300) })',
+    '(async () => ({ href: location.href, title: document.title, hasBridge: !!window.electron, mode: window.electron && window.electron.mode, sameOrigin: window.electron && window.electron.sameOrigin, printers: window.electron ? (await window.electron.getPrinters()).length : null, text: document.body.innerText.slice(0, 300) }))()',
   );
+  if (cfg().mode !== 'server') return smokeReport({ ok: info.href.startsWith(url), stage: 'pos-loaded', info });
   const health = await server.health(cfg(), P).catch((e) => ({ error: e.message }));
   const license = await server.health(cfg(), P, '/api/license/status').catch((e) => ({ error: e.message }));
   return smokeReport({ ok: info.href.startsWith(url), stage: 'pos-loaded', info, health, license });

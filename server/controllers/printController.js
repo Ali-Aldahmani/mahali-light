@@ -4,7 +4,7 @@
 // PC (where Express runs), but the frontend should prefer Electron's local
 // listing when available because each cashier PC may have different devices.
 
-const { generateInvoicePDF, generateReceiptPDF } = require('../services/pdfService');
+const { generateInvoicePDF, generateReceiptPDF, invoicePrintHtml, receiptPrintHtml } = require('../services/pdfService');
 const { getStoreSettings } = require('../config/storeSettings');
 const { query } = require('../db/postgres');
 const { AppError, ERROR_CODES } = require('../../shared/errorCodes');
@@ -83,4 +83,25 @@ async function listPrinters(req, res, next) {
   }
 }
 
-module.exports = { printInvoice, printReceipt, listPrinters };
+async function exists(id) {
+  const { rows } = await query('SELECT 1 FROM invoices WHERE id = $1', [id]);
+  if (!rows.length) throw new AppError(ERROR_CODES.RESOURCE_NOT_FOUND, undefined, { status: 404 });
+}
+
+// Desktop app: the page to print natively (see pdfService.invoicePrintHtml).
+async function invoiceHtml(req, res, next) {
+  try {
+    await exists(req.params.id);
+    res.set('Cache-Control', 'no-store').type('html').send(await invoicePrintHtml(req.params.id));
+  } catch (err) { next(err); }
+}
+
+async function receiptHtml(req, res, next) {
+  try {
+    await exists(req.params.id);
+    const { html, widthMm } = await receiptPrintHtml(req.params.id);
+    res.set('Cache-Control', 'no-store').set('X-Receipt-Width-Mm', String(widthMm)).type('html').send(html);
+  } catch (err) { next(err); }
+}
+
+module.exports = { printInvoice, printReceipt, listPrinters, invoiceHtml, receiptHtml };

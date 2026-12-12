@@ -19,8 +19,8 @@ async function openPdfInNewTab(loadBlob: () => Promise<Blob>) {
   }
 }
 
-// Print integration. Actual printing happens client-side (Electron's
-// webContents.print). The server endpoints are used to (re-)generate the
+// Print integration. Actual printing happens client-side (the desktop app's
+// webContents.print of /api/print/:kind/:id/html, or the Hardware Agent). The server endpoints are used to (re-)generate the
 // PDFs and to advertise printer information. When the renderer isn't inside
 // Electron, we degrade to "open the PDF in a new tab".
 
@@ -74,15 +74,8 @@ export async function printInvoice(invoiceId: string | number, options: PrintOpt
   // Ensure the PDF is up to date.
   await apiPost(`/print/invoice/${invoiceId}`, options).catch(() => null);
   const token = useAuthStore.getState().token;
-  const hw = await tryHardwarePrint({
-    kind: 'invoice',
-    invoiceId,
-    token,
-    printer: options.printer,
-    copies: options.copies,
-    silent: options.silent,
-  });
-  if (hw.used) return hw;
+  // Desktop app first (native silent printing), then the Hardware Agent
+  // (plain-browser tills), then the browser's own PDF view.
   if (hasElectronPrint()) {
     return window.electron!.printInvoice!({
       invoiceId,
@@ -92,15 +85,8 @@ export async function printInvoice(invoiceId: string | number, options: PrintOpt
       copies: options.copies,
     });
   }
-  await openPdfInNewTab(() => getInvoicePdfBlob(invoiceId));
-  return { success: true, fallback: true };
-}
-
-export async function printReceipt(invoiceId: string | number, options: PrintOptions = {}) {
-  await apiPost(`/print/receipt/${invoiceId}`, options).catch(() => null);
-  const token = useAuthStore.getState().token;
   const hw = await tryHardwarePrint({
-    kind: 'receipt',
+    kind: 'invoice',
     invoiceId,
     token,
     printer: options.printer,
@@ -108,6 +94,15 @@ export async function printReceipt(invoiceId: string | number, options: PrintOpt
     silent: options.silent,
   });
   if (hw.used) return hw;
+  await openPdfInNewTab(() => getInvoicePdfBlob(invoiceId));
+  return { success: true, fallback: true };
+}
+
+export async function printReceipt(invoiceId: string | number, options: PrintOptions = {}) {
+  await apiPost(`/print/receipt/${invoiceId}`, options).catch(() => null);
+  const token = useAuthStore.getState().token;
+  // Desktop app first (native silent printing), then the Hardware Agent
+  // (plain-browser tills), then the browser's own PDF view.
   if (hasElectronPrint()) {
     return window.electron!.printReceipt!({
       invoiceId,
@@ -117,6 +112,15 @@ export async function printReceipt(invoiceId: string | number, options: PrintOpt
       copies: options.copies,
     });
   }
+  const hw = await tryHardwarePrint({
+    kind: 'receipt',
+    invoiceId,
+    token,
+    printer: options.printer,
+    copies: options.copies,
+    silent: options.silent,
+  });
+  if (hw.used) return hw;
   await openPdfInNewTab(() => getReceiptPdfBlob(invoiceId));
   return { success: true, fallback: true };
 }

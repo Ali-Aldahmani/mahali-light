@@ -50,3 +50,14 @@ describe('origin gate', () => {
     expect(posOrigin({ mode: 'server', httpsPort: 8443 })).toBe('https://127.0.0.1:8443');
   });
 });
+
+describe.skipIf(process.platform !== 'win32')('DPAPI machine-scope secrets (Windows)', () => {
+  it('stores secrets readable on this PC, not in plain text, independent of any app profile', () => {
+    const { machineCodec } = require('../../../electron/lib/dpapi');
+    const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'bdpapi-')), 'secrets.bin');
+    const a = secrets.loadOrCreate(f, machineCodec());
+    expect(fs.readFileSync(f).toString('latin1')).not.toContain(a.secrets.JWT_SECRET);
+    // A fresh codec (as after a restart or for another Windows user) reads it.
+    expect(secrets.loadOrCreate(f, machineCodec()).secrets).toEqual(a.secrets);
+  }, 30000);
+});
