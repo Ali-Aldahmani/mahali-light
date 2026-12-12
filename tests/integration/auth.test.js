@@ -20,7 +20,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createRequire } from 'node:module';
-import bcrypt from 'bcrypt';
+import bcrypt from '../../server/utils/bcrypt';
 
 // createRequire gives us a synchronous CJS require rooted at THIS file.
 const require = createRequire(import.meta.url);

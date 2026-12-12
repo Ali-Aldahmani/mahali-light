@@ -2,7 +2,7 @@
  * Deterministic Slice 01 fixture rows. Tagged for cleanup. No production PII.
  */
 const TAG = 'slice01-parity-fixture';
-const bcrypt = require('bcrypt');
+const bcrypt = require('../../server/utils/bcrypt');
 
 async function cleanup(query) {
   await query(

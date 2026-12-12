@@ -69,7 +69,7 @@ describe.skipIf(!enabled)('presence accuracy on real PostgreSQL', () => {
   }
 
   async function makeUser(roleName = 'Cashier') {
-    const bcrypt = require('bcrypt');
+    const bcrypt = require('../../server/utils/bcrypt');
     const username = `u_${randomUUID().slice(0, 8)}`;
     const password = 'pw-12345678';
     const { rows: [role] } = await db.query(`SELECT id FROM roles WHERE name = $1`, [roleName]);

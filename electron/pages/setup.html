@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'">
+<title>Bytecra POS — Set up this PC</title><link rel="stylesheet" href="pages.css"></head>
+<body><main>
+  <h1>Set up this PC</h1>
+  <p>Bytecra POS runs on one <em>server</em> PC; every other PC in the shop is a <em>till</em> that connects to it.</p>
+  <div class="choices">
+    <button class="choice" data-mode="server"><strong>This PC is the Server</strong><span>Keeps the shop's data. Install on one PC only — it must be on while the shop is open.</span></button>
+    <button class="choice" data-mode="client"><strong>This PC is a Till</strong><span>Connects to the server PC over the shop network.</span></button>
+  </div>
+  <div class="error" id="err"></div>
+</main><script src="setup.js"></script></body></html>

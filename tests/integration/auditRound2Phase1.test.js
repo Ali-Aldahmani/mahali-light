@@ -47,7 +47,7 @@ describe.skipIf(!enabled)('audit round 2, phase 1 on real PostgreSQL', () => {
       generateInvoicePDFSafe: async () => null, invalidateInvoicePDF: async () => {},
     } };
     invoices = require('../../server/services/invoiceService');
-    bcrypt = require('bcrypt');
+    bcrypt = require('../../server/utils/bcrypt');
     const auth = require('../../server/middleware/auth');
     ({ rows: [{ id: userId }] } = await db.query(`SELECT id FROM users WHERE username = 'admin'`));
     token = auth.signToken({ sub: userId });

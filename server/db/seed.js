@@ -1,5 +1,5 @@
 require('dotenv').config();
-const bcrypt = require('bcrypt');
+const bcrypt = require('../utils/bcrypt');
 const { getPool, query, withTransaction } = require('./postgres');
 const { ROLE_DEFAULTS } = require('../../shared/permissions');
 

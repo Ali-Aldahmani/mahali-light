@@ -2,8 +2,14 @@ const cron = require('node-cron');
 const backupService = require('./backupService');
 const { query } = require('../db/postgres');
 const notificationService = require('../services/notificationService');
+const { planCatchUp } = require('./catchUp');
+const { STORE_TIMEZONE } = require('../utils/dates');
 
 const tasks = [];
+
+// Every schedule runs on the store's clock (Asia/Dubai), not the PC's.
+const CRON_OPTS = { timezone: STORE_TIMEZONE };
+const schedule = (expr, fn) => cron.schedule(expr, fn, CRON_OPTS);
 
 async function shouldRun(flagColumn) {
   try {
@@ -71,6 +77,50 @@ async function safeRun(label, scheduleKey, type, flagColumn) {
   }
 }
 
+
+const FLAG = {
+  '6h': 'schedule_6h_enabled',
+  nightly: 'schedule_nightly_enabled',
+  weekly: 'schedule_weekly_enabled',
+  monthly: 'schedule_monthly_enabled',
+};
+const LABEL = { '6h': '6h DB', nightly: 'nightly full', weekly: 'weekly archive', monthly: 'monthly archive' };
+
+// F-BAK-06: run one backup for windows missed while the server was off.
+async function runCatchUp({ now = new Date() } = {}) {
+  let settings;
+  try {
+    const { rows } = await query('SELECT * FROM backup_settings ORDER BY updated_at DESC LIMIT 1');
+    settings = rows[0];
+  } catch (_e) {
+    return null;
+  }
+  if (!settings) return null;
+  const enabled = {};
+  for (const [k, col] of Object.entries(FLAG)) enabled[k] = Boolean(settings[col]);
+  const { rows: last } = await query(
+    `SELECT schedule_key, MAX(completed_at) AS at FROM backup_jobs
+      WHERE status IN ('completed','partial') AND schedule_key = ANY($1)
+      GROUP BY schedule_key`,
+    [Object.keys(FLAG)],
+  );
+  const lastSuccess = {};
+  for (const r of last) lastSuccess[r.schedule_key] = r.at ? new Date(r.at) : null;
+  // A full scheduled backup also counts for the database-only schedule.
+  const fulls = ['nightly', 'weekly', 'monthly'].map((k) => lastSuccess[k]).filter(Boolean);
+  const newestFull = fulls.length ? new Date(Math.max(...fulls.map(Number))) : null;
+  if (newestFull && (!lastSuccess['6h'] || newestFull > lastSuccess['6h'])) lastSuccess['6h'] = newestFull;
+
+  const { rows: first } = await query('SELECT MIN(ran_at) AS at FROM _migrations');
+  const installedAt = first[0]?.at ? new Date(first[0].at) : null;
+
+  const plan = planCatchUp({ now, lastSuccess, enabled, installedAt });
+  if (!plan) return null;
+  console.log(`[backupScheduler] catch-up: missed ${plan.covers.join(', ')} — running ${plan.key} now`);
+  await safeRun(`${LABEL[plan.key]} (catch-up)`, plan.key, plan.type, null);
+  return plan;
+}
+
 function startBackupScheduler(io) {
   backupService.setIoInstance(io || null);
   if (process.env.MAHALI_DISABLE_BACKUP_SCHEDULER === '1') {
@@ -86,31 +136,31 @@ function startBackupScheduler(io) {
 
   // Every 6 hours — DB-only sweep.
   tasks.push(
-    cron.schedule('0 */6 * * *', () =>
+    schedule('0 */6 * * *', () =>
       safeRun('6h DB', '6h', 'db_only', 'schedule_6h_enabled'),
     ),
   );
   // Nightly full backup at 02:00.
   tasks.push(
-    cron.schedule('0 2 * * *', () =>
+    schedule('0 2 * * *', () =>
       safeRun('nightly full', 'nightly', 'full', 'schedule_nightly_enabled'),
     ),
   );
   // Weekly archive on Sunday 03:00.
   tasks.push(
-    cron.schedule('0 3 * * 0', () =>
+    schedule('0 3 * * 0', () =>
       safeRun('weekly archive', 'weekly', 'full', 'schedule_weekly_enabled'),
     ),
   );
   // Monthly archive on the 1st at 04:00.
   tasks.push(
-    cron.schedule('0 4 1 * *', () =>
+    schedule('0 4 1 * *', () =>
       safeRun('monthly archive', 'monthly', 'full', 'schedule_monthly_enabled'),
     ),
   );
   // Daily disk-space check at 08:00.
   tasks.push(
-    cron.schedule('0 8 * * *', async () => {
+    schedule('0 8 * * *', async () => {
       try {
         await backupService.checkDiskSpace();
       } catch (err) {
@@ -119,7 +169,16 @@ function startBackupScheduler(io) {
     }),
   );
 
-  console.log('[backupScheduler] schedules registered (6h / nightly / weekly / monthly + disk check).');
+  // Catch-up a couple of minutes after start (let boot and migrations
+  // settle), then hourly in case the PC slept through a window.
+  const kick = () => runCatchUp().catch((err) => console.warn('[backupScheduler] catch-up failed', err.message));
+  const first = setTimeout(kick, Number(process.env.MAHALI_BACKUP_CATCHUP_DELAY_MS || 120000));
+  first.unref?.();
+  const hourly = setInterval(kick, 3600 * 1000);
+  hourly.unref?.();
+  tasks.push({ stop: () => { clearTimeout(first); clearInterval(hourly); } });
+
+  console.log(`[backupScheduler] schedules registered on ${STORE_TIMEZONE} time (6h / nightly / weekly / monthly + disk check, with missed-run catch-up).`);
 }
 
 function stopBackupScheduler() {
@@ -129,4 +188,4 @@ function stopBackupScheduler() {
   tasks.length = 0;
 }
 
-module.exports = { startBackupScheduler, stopBackupScheduler, safeRun };
+module.exports = { startBackupScheduler, stopBackupScheduler, safeRun, runCatchUp };

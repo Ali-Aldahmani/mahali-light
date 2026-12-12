@@ -21,6 +21,7 @@ const { run: runSeedSettings } = require('./db/seedSettings');
 const { attachSocket } = require('./socket');
 const { requireSecureTransport, secureTransportRequired } = require('./middleware/secureTransport');
 const { createFilesRouter } = require('./routes/files');
+const { createWebProxy, webServingEnabled, startHttpRedirect } = require('./utils/webProxy');
 const { AppError, ERROR_CODES } = require('../shared/errorCodes');
 
 const authRouter = require('./routes/auth');
@@ -135,6 +136,14 @@ async function bootstrap() {
   const app = express();
   // Before the rate limiters: they key on req.ip.
   await configureTrustProxy(app);
+
+  // Desktop install: Express is the front door and passes the POS pages to
+  // Next on loopback (utils/webProxy.js). Mounted first so page requests
+  // skip the API's JSON-only CSP, CORS, rate limits and body parsing.
+  if (webServingEnabled()) {
+    app.use(createWebProxy());
+    console.log('[server] serving the POS pages through this server (MAHALI_SERVE_WEB=1)');
+  }
 
   // ---------------------------------------------------------------------------
   // HTTPS / HTTP server selection
@@ -394,8 +403,10 @@ async function bootstrap() {
     throw err;
   });
   server.listen(port, '0.0.0.0', () => {
-    console.log(`[server] mahali-light API listening on http://0.0.0.0:${port}`);
+    console.log(`[server] mahali-light API listening on ${tlsOptions ? 'https' : 'http'}://0.0.0.0:${port}`);
   });
+  const redirectPort = Number(process.env.MAHALI_HTTP_REDIRECT_PORT || 0);
+  if (tlsOptions && redirectPort) startHttpRedirect(redirectPort, port);
 }
 
 function printDbHelp(err) {
@@ -435,6 +446,13 @@ const shutdown = createShutdown({
 });
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
+// Electron desktop: the supervisor runs the API in a utilityProcess and asks
+// it to stop with a message (Windows has no SIGTERM to send).
+if (process.parentPort) {
+  process.parentPort.on('message', (e) => {
+    if (e?.data?.type === 'shutdown') shutdown('parent');
+  });
+}
 
 bootstrap().catch((err) => {
   console.error('[server] failed to start', err);

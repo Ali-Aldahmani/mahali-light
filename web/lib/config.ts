@@ -19,8 +19,13 @@ function electronCfg(): any {
   return typeof window !== 'undefined' ? (window as any).electron : null;
 }
 
+// Plain browsers, and the desktop app (Electron), which loads the POS from
+// the server itself (window.electron.sameOrigin): both talk to the API on the
+// page's own origin. Only a legacy shell with serverIp uses a separate host.
 function isBrowserWebClient(): boolean {
-  return typeof window !== 'undefined' && !(window as any).electron;
+  if (typeof window === 'undefined') return false;
+  const el = (window as any).electron;
+  return !el || el.sameOrigin === true;
 }
 
 /**
@@ -29,7 +34,7 @@ function isBrowserWebClient(): boolean {
  */
 function resolveOrigin(): string {
   const el = electronCfg();
-  if (el?.serverIp) {
+  if (el?.serverIp && el.sameOrigin !== true) {
     const port = Number(el.serverPort) || Number(envPublic('VITE_SERVER_PORT', '3000'));
     const scheme = el.serverUseHttps === true ? 'https' : 'http';
     return `${scheme}://${el.serverIp}:${port}`;

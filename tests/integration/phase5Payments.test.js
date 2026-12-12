@@ -206,7 +206,7 @@ describe.skipIf(!enabled)('phase 5 payments on real PostgreSQL', () => {
     const u = await user(roleName);
     const { rows: [row] } = await db.query(
       `UPDATE users SET password_hash = $1 WHERE id = $2 RETURNING username`,
-      [await require('bcrypt').hash(password, 4), u.id]);
+      [await require('../../server/utils/bcrypt').hash(password, 4), u.id]);
     return { ...u, username: row.username, password };
   }
   async function openDrawerIfClosed() {

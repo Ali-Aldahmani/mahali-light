@@ -5,7 +5,7 @@ const { runOnce } = require('../utils/operations');
 const { todayStoreDate } = require('../utils/dates');
 const journalService = require('./journalService');
 const { emitEvent } = require('../socket/events');
-const bcrypt = require('bcrypt');
+const bcrypt = require('../utils/bcrypt');
 const { loadUserContext } = require('../middleware/auth');
 const { reserveAttempt, clearAttempts } = require('./loginLockout');
 

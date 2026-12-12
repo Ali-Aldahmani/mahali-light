@@ -155,7 +155,7 @@ describe.skipIf(!enabled)('finance review fixes on real PostgreSQL', () => {
   });
 
   it('wrong approver passwords lock out, so the drawer close cannot guess them', async () => {
-    const bcrypt = require('bcrypt');
+    const bcrypt = require('../../server/utils/bcrypt');
     const hash = await bcrypt.hash('correct horse battery', 4);
     await db.query(`UPDATE users SET password_hash = $1 WHERE id = $2`, [hash, adminUser.id]);
     await manager.as('post', '/cash-drawer/open').send({ openingBalance: 0 });

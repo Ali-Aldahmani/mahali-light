@@ -77,7 +77,7 @@ describe.skipIf(!enabled)('treasury and ledger on real PostgreSQL', () => {
   let approver;
   async function makeApprover() {
     if (approver) return approver;
-    const bcrypt = require('bcrypt');
+    const bcrypt = require('../../server/utils/bcrypt');
     const { rows: [role] } = await db.query(`SELECT id FROM roles WHERE name = 'Manager'`);
     await db.query(
       `INSERT INTO users (username, password_hash, role_id) VALUES ('ledger_approver', $1, $2)`,

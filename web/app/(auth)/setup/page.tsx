@@ -78,6 +78,11 @@ export default function SetupWizardPage() {
       .catch((err: any) => {
         toast.error(err.message || 'Cannot reach the POS server. Restart with npm run dev.');
       });
+    // Desktop app on the server PC: the code is in a file on this very PC,
+    // so the app fills it in (the operator never sees the server's log).
+    (window as any).electron?.getSetupCode?.()
+      .then((code: string | null) => { if (code) setSetupToken((t) => t || code); })
+      .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -225,7 +230,7 @@ export default function SetupWizardPage() {
               onChange={(e: any) => setSetupToken(e.target.value)}
               placeholder="XXXX-XXXX-XXXX-XXXX"
               autoComplete="off"
-              hint="Shown in the server's log when it starts (Docker: docker compose logs express-api) and saved in setup-code.txt on the server."
+              hint="Filled in automatically on the server PC (desktop app). Otherwise: shown in the server's log when it starts (Docker: docker compose logs express-api) and saved in setup-code.txt on the server."
             />
             <button
               type="submit"

@@ -219,16 +219,31 @@ async function runBackup(opts) {
   return outcome.result;
 }
 
+let scheduleKeyColumn = false; // only ever flips to true
+async function hasScheduleKeyColumn() {
+  if (scheduleKeyColumn) return true;
+  const { rows } = await query(
+    `SELECT 1 FROM information_schema.columns
+      WHERE table_name = 'backup_jobs' AND column_name = 'schedule_key'
+        AND table_schema = current_schema()`,
+  );
+  scheduleKeyColumn = rows.length > 0;
+  return scheduleKeyColumn;
+}
+
 async function runBackupLocked({ type, triggeredBy, scheduleKey, userId = null }) {
   const settings = await loadSettings();
   const compressionLevel = settings.compression_enabled ? settings.compression_level : 0;
 
   const jobNumber = await nextJobNumber();
+  // schedule_key (migration 072) is written only once it exists: the
+  // pre-migration backup runs BEFORE migrations, on the old schema.
+  const withKey = await hasScheduleKeyColumn();
   const { rows: created } = await query(
     `INSERT INTO backup_jobs
        (job_number, type, status, triggered_by, triggered_by_user,
-        db_included, uploads_included, config_included)
-     VALUES ($1,$2,'running',$3,$4,$5,$6,$7)
+        db_included, uploads_included, config_included${withKey ? ', schedule_key' : ''})
+     VALUES ($1,$2,'running',$3,$4,$5,$6,$7${withKey ? ',$8' : ''})
      RETURNING *`,
     [
       jobNumber,
@@ -238,6 +253,7 @@ async function runBackupLocked({ type, triggeredBy, scheduleKey, userId = null }
       true,
       type === 'full',
       type === 'full',
+      ...(withKey ? [scheduleKey || null] : []),
     ],
   );
   const job = created[0];

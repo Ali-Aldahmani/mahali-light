@@ -119,7 +119,7 @@ describe.skipIf(!enabled)('access review fixes on real PostgreSQL', () => {
   });
 
   it('people can change their own password, with the current one', async () => {
-    const bcrypt = require('bcrypt');
+    const bcrypt = require('../../server/utils/bcrypt');
     const person = await user('Cashier', await bcrypt.hash('the old phrase here', 4));
     const change = (currentPassword, newPassword) => person.as('post', '/auth/change-password').send({ currentPassword, newPassword });
     expect((await change('not the old one', 'a brand new phrase')).status).toBe(400);

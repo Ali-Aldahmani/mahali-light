@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'">
+<title>Bytecra POS — Connect to the server</title><link rel="stylesheet" href="pages.css"></head>
+<body><main>
+  <section id="step1">
+    <h1>Connect to the server PC</h1>
+    <p>On the server PC, right-click the Bytecra POS tray icon and choose <strong>Server address for tills…</strong></p>
+    <label for="host">Server address</label>
+    <input id="host" placeholder="192.168.1.10" autocomplete="off" spellcheck="false">
+    <label for="port">Port</label>
+    <input id="port" value="443" inputmode="numeric">
+    <div class="row"><button class="btn" id="find">Connect</button></div>
+  </section>
+  <section id="step2" class="hidden">
+    <h1>Confirm the server</h1>
+    <p>Check that this fingerprint is <strong>exactly</strong> the one shown on the server PC. If it is different, do not continue — someone may be imitating the server.</p>
+    <div class="fp" id="fp"></div>
+    <div class="row"><button class="btn" id="confirm">It matches — connect</button><button class="btn secondary" id="back">Back</button></div>
+  </section>
+  <div class="error" id="err" role="alert"></div>
+</main><script src="connect.js"></script></body></html>

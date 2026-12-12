@@ -1,4 +1,4 @@
-const bcrypt = require('bcrypt');
+const bcrypt = require('../utils/bcrypt');
 const { z } = require('zod');
 const { query, withTransaction } = require('../db/postgres');
 const { signToken, loadUserContext, hashToken, tokenSecondsUntil } = require('../middleware/auth');

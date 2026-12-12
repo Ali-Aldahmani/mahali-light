@@ -37,7 +37,7 @@ describe.skipIf(!enabled)('session lifetime and HTTPS on real PostgreSQL', () =>
   }
 
   async function signIn(roleName = 'Cashier') {
-    const bcrypt = require('bcrypt');
+    const bcrypt = require('../../server/utils/bcrypt');
     const username = `u_${randomUUID().slice(0, 8)}`;
     const password = 'copper-lamp-harbor';
     const { rows: [role] } = await db.query(`SELECT id FROM roles WHERE name = $1`, [roleName]);

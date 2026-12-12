@@ -1,12 +1,18 @@
 export {};
 
 /**
- * Optional bridge exposed by the legacy Electron shell's preload script.
- * Every access must be optional-chained — the native Next.js frontend runs
- * fully in plain browsers where `window.electron` is undefined (see
- * docs/web-migration/ELECTRON_EXIT_MATRIX.md).
+ * Optional bridge exposed by the desktop app's preload script
+ * (electron/preload.js). Every access must be optional-chained — the same
+ * frontend runs in plain browsers where `window.electron` is undefined.
  */
 interface ElectronBridge {
+  /** Desktop app (Electron) — the POS is loaded from the server, API is same-origin. */
+  isDesktop?: boolean;
+  sameOrigin?: boolean;
+  appVersion?: string;
+  getSetupCode?: () => Promise<string | null>;
+  getLocalIps?: () => Promise<string[]>;
+  isWindowFocused?: () => Promise<boolean>;
   serverIp?: string;
   serverPort?: number | string;
   serverUseHttps?: boolean;

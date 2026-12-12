@@ -1,4 +1,4 @@
-const bcrypt = require('bcrypt');
+const bcrypt = require('./bcrypt');
 const { AppError, ERROR_CODES } = require('../../shared/errorCodes');
 const { SYSTEM_ADMIN_ROLE_NAME } = require('../../shared/authzPolicy');
 
