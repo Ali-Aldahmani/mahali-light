@@ -306,7 +306,8 @@ async function smokeCheck(win, url) {
     '({ href: location.href, title: document.title, hasBridge: !!window.electron, mode: window.electron && window.electron.mode, text: document.body.innerText.slice(0, 300) })',
   );
   const health = await server.health(cfg(), P).catch((e) => ({ error: e.message }));
-  return smokeReport({ ok: info.href.startsWith(url), stage: 'pos-loaded', info, health });
+  const license = await server.health(cfg(), P, '/api/license/status').catch((e) => ({ error: e.message }));
+  return smokeReport({ ok: info.href.startsWith(url), stage: 'pos-loaded', info, health, license });
 }
 
 app.on('window-all-closed', () => {

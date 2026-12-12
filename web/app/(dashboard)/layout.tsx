@@ -20,6 +20,7 @@ import { useBillStore } from '@/store/billStore';
 import { useNotificationStore } from '@/store/notificationStore';
 import { useBackupStore } from '@/store/backupStore';
 import RestoreOverlay from '@/components/backup/RestoreOverlay';
+import LicenseBanner from '@/components/license/LicenseBanner';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import GlobalErrorShell from '@/components/errors/GlobalErrorShell';
 import { clearLegacyBrowserCaches } from '@/lib/session/legacyCaches';
@@ -71,6 +72,7 @@ const TITLES: Record<string, string> = {
   '/invoices': 'Invoices',
   '/invoices/edit-requests': 'Edit requests',
   '/settings/printers': 'Printers & branding',
+  '/settings/license': 'License',
   '/warranties/lookup': 'Warranty lookup',
   '/warranties': 'Warranties',
   '/warranty-claims': 'Warranty claims',
@@ -267,6 +269,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
       <Sidebar />
       <div className="flex-1 flex flex-col min-w-0">
         <Header title={title} />
+        <LicenseBanner />
         <GlobalErrorShell>
           <main className="flex-1 overflow-y-auto px-8 py-6">
             <ErrorBoundary>{children}</ErrorBoundary>

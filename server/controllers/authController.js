@@ -1,4 +1,5 @@
 const bcrypt = require('../utils/bcrypt');
+const { assertTillAllowed } = require('../licensing/tillLimit');
 const { z } = require('zod');
 const { query, withTransaction } = require('../db/postgres');
 const { signToken, loadUserContext, hashToken, tokenSecondsUntil } = require('../middleware/auth');
@@ -106,6 +107,9 @@ async function login(req, res, next) {
       });
       throw new AppError(ERROR_CODES.AUTH_INVALID_CREDENTIALS, undefined, { status: 401 });
     }
+
+    // Desktop license: the server may cap the number of tills (§8.1).
+    await assertTillAllowed(pcIdentifier, { query });
 
     const user = await loadUserContext(userRow.id);
     const token = signToken({ sub: user.id, username: user.username });

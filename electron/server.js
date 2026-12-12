@@ -170,6 +170,7 @@ async function start({ P, cfg, codec, onStatus = () => {} }) {
     TRUSTED_PROXIES: '',
     MAHALI_DESKTOP: '1',
     MAHALI_INSTALL_ID: c.installId,
+    MAHALI_SERVER_PC_ID: c.pcIdentifier,
     MAHALI_DATA_DIR: P.root,
     MAHALI_LOG_DIR: P.logs,
     SETUP_CODE_FILE: path.join(P.root, 'setup-code.txt'),

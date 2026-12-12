@@ -126,6 +126,7 @@ const ALL_PERMISSIONS = [
   ['backup.configure', 'Configure Backup', 'backup'],
   ['settings.view', 'View Settings', 'settings'],
   ['settings.edit', 'Edit Settings', 'settings'],
+  ['license.manage', 'Manage License (desktop)', 'settings'],
   ['errors.view_all', 'View All Error Logs', 'errors'],
   ['errors.resolve', 'Resolve Error Logs', 'errors'],
   ['bug.view_all', 'View All Bug Reports', 'bug'],

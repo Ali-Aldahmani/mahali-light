@@ -65,3 +65,8 @@ backend-fastapi/*.egg-info/
 vendor/
 dist-desktop/
 build-desktop/
+
+# Licensing: only the PUBLIC key is ever committed (tools/licensing/keygen.js)
+*private-key*.pem
+license.json
+license.json.install-id

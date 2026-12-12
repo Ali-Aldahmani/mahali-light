@@ -34,6 +34,7 @@ const NAV: { id: string; label: string; link?: string }[] = [
   { id: 'notifications', label: 'Notifications', link: '/settings/notifications' },
   { id: 'telegram', label: 'Telegram alerts', link: '/settings/telegram' },
   { id: 'backup', label: 'Backup', link: '/settings/backup' },
+  { id: 'license', label: 'License', link: '/settings/license' },
   { id: 'account', label: 'My account' },
   { id: 'about', label: 'About' },
 ];

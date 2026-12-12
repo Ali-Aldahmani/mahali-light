@@ -105,6 +105,9 @@ const { startBackupScheduler, stopBackupScheduler } = require('./backup/schedule
 const { createShutdown } = require('./utils/shutdown');
 const { closePool } = require('./db/postgres');
 const maintenanceMode = require('./backup/maintenanceMode');
+const licenseService = require('./licensing/licenseService');
+const { requireLicenseForWrites } = require('./licensing/middleware');
+const licenseRouter = require('./routes/license');
 
 const { assertJwtSecret, assertBackupSecret } = require('./utils/startupSecrets');
 
@@ -120,6 +123,8 @@ async function bootstrap() {
   await runSeed();
   await runSeedProducts();
   await runSeedSettings();
+  // Desktop installs: verify the offline license (licensing/, design §8).
+  await licenseService.init();
   // Weighted average valuation (migration 061): book the one-time correction
   // of the ledger's inventory account. A closed period must not stop the
   // server; the reconciliation report shows the gap until it is booked.
@@ -287,6 +292,11 @@ async function bootstrap() {
   // response (the middleware itself allows a small read-only allow-list).
   app.use(maintenanceMode.middleware());
 
+  // Unlicensed / expired desktop install: new business changes are refused,
+  // records stay readable (licensing/middleware.js). Off unless
+  // MAHALI_LICENSE_REQUIRED=1 (set by the desktop app).
+  app.use(requireLicenseForWrites());
+
   app.use('/files', createFilesRouter());
 
   app.get('/api/health', async (_req, res) => {
@@ -368,6 +378,7 @@ async function bootstrap() {
   app.use('/api/search', searchRouter);
   app.use('/api/app-updates', updatesRouter);
   app.use('/api/audit', auditRouter);
+  app.use('/api/license', licenseRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

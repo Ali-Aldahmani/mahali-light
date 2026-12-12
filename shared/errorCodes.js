@@ -130,6 +130,11 @@ const ERROR_CODES = {
   SYS_UPDATE_IN_PROGRESS: 'SYS_UPDATE_IN_PROGRESS',
   SYS_UPDATE_INSTALL_FAILED: 'SYS_UPDATE_INSTALL_FAILED',
 
+  // Licensing (desktop installs)
+  LICENSE_REQUIRED: 'LICENSE_REQUIRED',
+  LICENSE_INVALID: 'LICENSE_INVALID',
+  LICENSE_TILL_LIMIT: 'LICENSE_TILL_LIMIT',
+
   // Generic (legacy)
   INTERNAL_ERROR: 'INTERNAL_ERROR',
   RATE_LIMIT_EXCEEDED: 'RATE_LIMIT_EXCEEDED',
@@ -508,6 +513,21 @@ const ERROR_DEFS = {
     message: 'The update could not be installed. Please try again.',
     status: 500,
     severity: 'error',
+  },
+  [ERROR_CODES.LICENSE_REQUIRED]: {
+    message: 'This copy of Bytecra POS is not licensed, or its license has ended. Reports, reprints, exports and backups still work; ask your administrator to renew the license to record new sales and stock changes.',
+    status: 403,
+    severity: 'warning',
+  },
+  [ERROR_CODES.LICENSE_TILL_LIMIT]: {
+    message: 'All the tills this license allows are already signed in. Sign out on another till, or ask your administrator to extend the license.',
+    status: 403,
+    severity: 'warning',
+  },
+  [ERROR_CODES.LICENSE_INVALID]: {
+    message: 'That license code could not be accepted.',
+    status: 400,
+    severity: 'warning',
   },
   [ERROR_CODES.INTERNAL_ERROR]: {
     message: 'Something went wrong on the server.',

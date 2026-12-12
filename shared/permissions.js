@@ -152,6 +152,8 @@ const PERMISSIONS = {
     configure: 'backup.configure',
   },
   settings: { view: 'settings.view', edit: 'settings.edit' },
+  // Desktop installs: see the request code and enter a license (Admin only).
+  license: { manage: 'license.manage' },
   errors: { viewAll: 'errors.view_all', resolve: 'errors.resolve' },
   bug: { viewAll: 'bug.view_all', manage: 'bug.manage' },
   warranty: {
