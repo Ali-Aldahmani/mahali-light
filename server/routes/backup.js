@@ -27,6 +27,10 @@ router.put('/settings', requirePermission('backup.configure'), ctrl.updateSettin
 // Actions
 router.post('/run', requirePermission('backup.run_manual'), ctrl.runManual);
 router.post('/restore/:jobId', requirePermission('backup.restore'), ctrl.restore);
+// Restore from an uploaded file: upload + preflight verdict, then confirm.
+router.post('/restore-from-file', requirePermission('backup.restore'), ctrl.uploadRestoreFile);
+router.post('/restore-from-file/:uploadId', requirePermission('backup.restore'), ctrl.confirmRestoreFile);
+router.delete('/restore-from-file/:uploadId', requirePermission('backup.restore'), ctrl.cancelRestoreFile);
 router.post('/test-nas', requirePermission('backup.configure'), ctrl.testNas);
 router.post('/retention/cleanup', requirePermission('backup.configure'), ctrl.runRetentionCleanup);
 

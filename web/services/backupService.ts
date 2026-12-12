@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPut, apiGetWithMeta } from './http';
+import http, { apiGet, apiPost, apiPut, apiDelete, apiGetWithMeta } from './http';
 import { getApiBase } from '@/lib/config';
 import { useAuthStore } from '@/store/authStore';
 
@@ -26,6 +26,53 @@ export function restoreBackup(jobId, confirmDelaySeconds = 120) {
     confirmDelaySeconds,
   });
 }
+export type RestoreFileVerdict = {
+  uploadId: string | null;
+  status: 'ok' | 'needs_confirm' | 'rejected';
+  reasons: string[];
+  warnings: string[];
+  summary: {
+    fileName?: string;
+    appVersion?: string | null;
+    createdAt?: string | null;
+    shopName?: string | null;
+    type?: string | null;
+    signature?: 'valid' | 'invalid' | 'unsigned' | 'unchecked';
+    sameShop?: boolean;
+    currentHasData?: boolean;
+  };
+};
+
+// Step 1 of restore-from-file: upload + server-side checks. Never restores.
+export async function checkRestoreFile(
+  file: File,
+  backupKey?: string,
+  onProgress?: (percent: number) => void,
+): Promise<RestoreFileVerdict> {
+  const fd = new FormData();
+  if (backupKey) fd.append('backupKey', backupKey);
+  fd.append('file', file);
+  const res = await http.post('/backup/restore-from-file', fd, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 0,
+    onUploadProgress: (e: any) => {
+      if (onProgress && e.total) onProgress(Math.round((e.loaded / e.total) * 100));
+    },
+  });
+  return res.data?.data;
+}
+// Step 2: the restore itself (after the operator read the verdict).
+export function confirmRestoreFile(uploadId: string, acceptRisks: boolean, confirmDelaySeconds = 120) {
+  return apiPost(`/backup/restore-from-file/${uploadId}`, {
+    confirm: 'RESTORE',
+    acceptRisks,
+    confirmDelaySeconds,
+  });
+}
+export function cancelRestoreFile(uploadId: string) {
+  return apiDelete(`/backup/restore-from-file/${uploadId}`);
+}
+
 export function getBackupSettings() {
   return apiGet(`/backup/settings`);
 }

@@ -17,6 +17,8 @@ const usbDestination = require('./destinations/usbDestination');
 
 const maintenanceMode = require('./maintenanceMode');
 const encryption = require('./encryption');
+const manifest = require('./manifest');
+const archiveSafety = require('./archiveSafety');
 const { emitEvent } = require('../socket/events');
 
 // =======================================================================
@@ -298,6 +300,9 @@ async function runBackupLocked({ type, triggeredBy, scheduleKey, userId = null }
     }
 
     // -------------------- 2. Package into archive --------------------
+    // manifest.json: checksums, app/schema version, shop identity, HMAC
+    // (plan §9.2) — checked by every restore.
+    componentPaths.push(await manifest.write(tempDir, componentPaths, { type }));
     finalArchivePath = path.join(tempDir, archiveName);
     await tar.c(
       {
@@ -544,39 +549,95 @@ async function restoreFromBackup({ jobId, userId, confirmDelaySeconds = 120 }) {
     throw err;
   }
 
-  // -------------------- Step 0: decrypt (encrypted archives only) --------
-  // Up front, so a wrong MAHALI_BACKUP_SECRET or a corrupted file fails
-  // before users are warned and the API goes into maintenance mode.
-  // Plaintext archives from before encryption was enabled still restore.
+  // Decrypt + extract (guarded) + checksum check up front, so a wrong
+  // MAHALI_BACKUP_SECRET or a corrupted file fails before users are warned
+  // and the API goes into maintenance mode.
   const restoreDir = path.join(os.tmpdir(), 'mahali-restore', jobId);
+  try {
+    await prepareArchive(filePath, restoreDir);
+  } catch (err) {
+    await safeRm(restoreDir);
+    await logActivity({
+      entityType: 'backup',
+      entityId: jobId,
+      action: 'backup.restore_failed',
+      performedBy: userId,
+      notes: err.message,
+    });
+    emit('restore_progress', { step: 'error', percent: 0, message: err.message });
+    throw err;
+  }
+  return restoreExtracted({
+    restoreDir,
+    entityId: jobId,
+    label: job.job_number,
+    userId,
+    confirmDelaySeconds,
+  });
+}
+
+// Decrypt (if needed) and extract an archive into restoreDir with the
+// untrusted-archive guards, then check the manifest's checksums.
+// -> { files, manifest (or null for archives made before manifests) }
+async function prepareArchive(filePath, restoreDir, { secret } = {}) {
+  await safeRm(restoreDir);
+  await fs.promises.mkdir(restoreDir, { recursive: true });
   let archivePath = filePath;
   if (await encryption.isEncryptedFile(filePath)) {
+    archivePath = path.join(restoreDir, '..', `${path.basename(restoreDir)}.tar.gz`);
     try {
-      await fs.promises.mkdir(restoreDir, { recursive: true });
-      archivePath = path.join(restoreDir, 'archive.tar.gz');
-      await encryption.decryptFile(filePath, archivePath);
+      await encryption.decryptFile(filePath, archivePath, secret || encryption.backupSecret());
     } catch (err) {
-      await safeRm(restoreDir);
-      await logActivity({
-        entityType: 'backup',
-        entityId: jobId,
-        action: 'backup.restore_failed',
-        performedBy: userId,
-        notes: err.message,
-      });
-      emit('restore_progress', { step: 'error', percent: 0, message: err.message });
+      await safeRm(archivePath);
       throw err;
     }
   }
+  try {
+    const files = await archiveSafety.extractTarSafely(archivePath, restoreDir);
+    let found = null;
+    if (files.includes(manifest.NAME)) {
+      try {
+        found = JSON.parse(await fs.promises.readFile(path.join(restoreDir, manifest.NAME), 'utf8'));
+      } catch (_e) {
+        const err = new Error('The backup manifest is damaged.');
+        err.code = 'BIZ_BACKUP_FILE_INVALID';
+        throw err;
+      }
+      const check = await manifest.verify(found, restoreDir, { secret: secret || process.env.MAHALI_BACKUP_SECRET });
+      if (!check.ok) {
+        const err = new Error(`This backup file is corrupted: ${check.problems.join('; ')}.`);
+        err.code = 'BIZ_BACKUP_FILE_INVALID';
+        throw err;
+      }
+      if (check.hmac === 'invalid') {
+        const err = new Error('This backup was changed after it was made (its signature does not match). It will not be restored.');
+        err.code = 'BIZ_BACKUP_FILE_INVALID';
+        throw err;
+      }
+      found.verification = check;
+    }
+    if (!files.some((f) => f.endsWith('-db.dump'))) {
+      const err = new Error('No database dump inside backup archive.');
+      err.code = 'BIZ_BACKUP_FILE_INVALID';
+      throw err;
+    }
+    return { files, manifest: found };
+  } finally {
+    if (archivePath !== filePath) await safeRm(archivePath);
+  }
+}
 
+// The restore itself, from an already prepared (extracted + checked) dir:
+// warn users, maintenance mode, atomic pg_restore, swap uploads, announce.
+async function restoreExtracted({ restoreDir, entityId, label, userId, confirmDelaySeconds = 120, source = 'job' }) {
   // -------------------- Step 1: warn users --------------------
-  emit('restore_imminent', { startsIn: confirmDelaySeconds, jobId });
+  emit('restore_imminent', { startsIn: confirmDelaySeconds, jobId: entityId });
   await logActivity({
     entityType: 'backup',
-    entityId: jobId,
+    entityId,
     action: 'backup.restore_started',
     performedBy: userId,
-    newValue: { jobNumber: job.job_number },
+    newValue: { jobNumber: label, source },
   });
   await sleep(confirmDelaySeconds * 1000);
 
@@ -584,11 +645,9 @@ async function restoreFromBackup({ jobId, userId, confirmDelaySeconds = 120 }) {
   const outcome = await withBackupLock(async () => {
   // -------------------- Step 2: maintenance mode --------------------
   maintenanceMode.enable('System restore in progress — please wait.');
-  emit('restore_progress', { step: 'extract', percent: 10, message: 'Extracting backup archive…' });
+  emit('restore_progress', { step: 'extract', percent: 10, message: 'Preparing the backup…' });
 
   try {
-    await fs.promises.mkdir(restoreDir, { recursive: true });
-    await tar.x({ file: archivePath, cwd: restoreDir });
     const files = await fs.promises.readdir(restoreDir);
     const dumpFile = files.find((f) => f.endsWith('-db.dump'));
     if (!dumpFile) throw new Error('No database dump inside backup archive.');
@@ -605,12 +664,13 @@ async function restoreFromBackup({ jobId, userId, confirmDelaySeconds = 120 }) {
     }
 
     // -------------------- Step 4: uploads (if present) --------------------
+    // Replaces the uploads folder (stale files used to linger after a merge).
     let uploadsError = null;
     const uploadsFile = files.find((f) => f.endsWith('-uploads.zip'));
     if (uploadsFile) {
       emit('restore_progress', { step: 'uploads', percent: 75, message: 'Restoring uploads…' });
       try {
-        await extractZip(path.join(restoreDir, uploadsFile), uploadsBackup.uploadsDir());
+        await archiveSafety.replaceDirFromZip(path.join(restoreDir, uploadsFile), uploadsBackup.uploadsDir());
       } catch (err) {
         console.warn('[restore] uploads restore failed', err.message);
         uploadsError = err.message;
@@ -621,17 +681,17 @@ async function restoreFromBackup({ jobId, userId, confirmDelaySeconds = 120 }) {
     emit('restore_progress', { step: 'finalize', percent: 95, message: 'Finalizing…' });
     await logActivity({
       entityType: 'backup',
-      entityId: jobId,
+      entityId,
       action: 'backup.restore_completed',
       performedBy: userId,
-      newValue: { jobNumber: job.job_number, uploadsError },
+      newValue: { jobNumber: label, uploadsError, source },
     });
     // "Complete" used to be reported even when the uploaded files failed.
     const restartMessage = uploadsError
       ? `Database restored, but uploaded files could not be restored (${uploadsError}). Restart the server before using the POS again.`
       : 'Restore complete. Restart the server before using the POS again.';
     maintenanceMode.enable(restartMessage);
-    emit('restore_completed', { jobId, requiresRestart: true, message: restartMessage });
+    emit('restore_completed', { jobId: entityId, requiresRestart: true, message: restartMessage });
     emit('restore_progress', {
       step: 'done',
       percent: 100,
@@ -643,7 +703,7 @@ async function restoreFromBackup({ jobId, userId, confirmDelaySeconds = 120 }) {
     maintenanceMode.disable();
     await logActivity({
       entityType: 'backup',
-      entityId: jobId,
+      entityId,
       action: 'backup.restore_failed',
       performedBy: userId,
       notes: err.message,
@@ -655,6 +715,7 @@ async function restoreFromBackup({ jobId, userId, confirmDelaySeconds = 120 }) {
   }
   });
   if (!outcome.locked) {
+    await safeRm(restoreDir);
     const message = 'A backup is running. Try the restore again when it has finished.';
     emit('restore_progress', { step: 'error', percent: 0, message });
     throw new Error(message);
@@ -666,46 +727,6 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function extractZip(zipPath, destDir) {
-  // We avoid pulling in unzipper for one operation — instead use yauzl style
-  // via node's built-in capability through the `tar` package would be wrong
-  // here. Use a minimal stream-based extractor using the same `archiver`
-  // counterpart `unzipper` would normally provide. Fallback to system unzip
-  // when available; otherwise rely on node:fs and zlib.
-  const unzipper = await tryRequire('unzipper');
-  if (unzipper) {
-    await new Promise((resolve, reject) => {
-      fs.createReadStream(zipPath)
-        .pipe(unzipper.Extract({ path: destDir }))
-        .on('close', resolve)
-        .on('error', reject);
-    });
-    return;
-  }
-  // Fallback: shell out to `tar -xf` which on modern Windows + most Unix
-  // distros handles zip natively. If it fails, propagate the error.
-  await new Promise((resolve, reject) => {
-    const { spawn } = require('child_process');
-    const proc = spawn('tar', ['-xf', zipPath, '-C', destDir]);
-    proc.on('error', reject);
-    proc.on('close', (code) => {
-      if (code === 0) resolve(null);
-      else reject(new Error(`tar -xf exited with code ${code}`));
-    });
-  });
-}
-
-function tryRequire(name) {
-  try {
-    return Promise.resolve(require(name));
-  } catch (_e) {
-    return Promise.resolve(null);
-  }
-}
-
-// =======================================================================
-// Disk-space helpers
-// =======================================================================
 async function diskUsage() {
   // statfs is available on Node 18+. Fall back to a generous 'unknown' value
   // when not supported so the dashboard still renders.
@@ -810,6 +831,8 @@ module.exports = {
   anyRunning,
   notifyFailure,
   restoreFromBackup,
+  prepareArchive,
+  restoreExtracted,
   diskUsage,
   destinationsHealth,
   checkDiskSpace,

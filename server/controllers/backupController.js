@@ -557,11 +557,119 @@ async function runRetentionCleanup(req, res, next) {
   }
 }
 
+// =======================================================================
+// Restore from an uploaded file (plan §9) — upload + preflight, then a
+// separate confirmed call. Never restores on the first call.
+// =======================================================================
+const restoreFromFile = require('../backup/restoreFromFile');
+const multer = require('multer');
+const { LIMITS } = require('../backup/archiveSafety');
+
+const restoreUpload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => {
+      const dir = path.join(restoreFromFile.workRoot(), 'incoming');
+      fs.mkdirSync(dir, { recursive: true });
+      cb(null, dir);
+    },
+    filename: (_req, _file, cb) => cb(null, `${crypto.randomUUID()}.upload`),
+  }),
+  limits: { fileSize: LIMITS.tarBytes, files: 1, fields: 4 },
+}).single('file');
+
+function requireAdmin(req) {
+  if (!isAdminActor(req.user)) {
+    throw new AppError(ERROR_CODES.AUTH_NO_PERMISSION, 'Only an Admin can restore a backup.', { status: 403 });
+  }
+}
+
+function uploadRestoreFile(req, res, next) {
+  try {
+    requireAdmin(req);
+  } catch (err) {
+    return next(err);
+  }
+  return restoreUpload(req, res, async (uploadErr) => {
+    try {
+      if (uploadErr) {
+        throw new AppError(ERROR_CODES.VALIDATION_FAILED,
+          uploadErr.code === 'LIMIT_FILE_SIZE' ? 'This file is larger than allowed for a restore.' : `Upload failed: ${uploadErr.message}`,
+          { status: 400 });
+      }
+      if (!req.file) throw new AppError(ERROR_CODES.VALIDATION_FAILED, 'Choose a backup file to upload.', { status: 400 });
+      if (restoreInProgress) {
+        await fs.promises.rm(req.file.path, { force: true });
+        throw new AppError(ERROR_CODES.BIZ_INVALID_STATE, 'A restore is already running.', { status: 409 });
+      }
+      const verdict = await restoreFromFile.preflight({
+        filePath: req.file.path,
+        originalName: String(req.file.originalname || 'backup').slice(0, 200),
+        userId: req.user.id,
+        secret: typeof req.body?.backupKey === 'string' && req.body.backupKey.trim() ? req.body.backupKey.trim() : null,
+      });
+      await logActivity({
+        entityType: 'backup',
+        entityId: verdict.uploadId,
+        action: 'backup.restore_file_checked',
+        performedBy: req.user.id,
+        newValue: { status: verdict.status, fileName: verdict.summary.fileName, reasons: verdict.reasons, warnings: verdict.warnings },
+      });
+      ok(res, verdict);
+    } catch (err) {
+      if (req.file?.path) fs.promises.rm(req.file.path, { force: true }).catch(() => {});
+      next(err);
+    }
+  });
+}
+
+const restoreFileSchema = z.object({
+  confirm: z.literal('RESTORE'),
+  acceptRisks: z.boolean().optional(),
+  confirmDelaySeconds: z.number().int().min(0).max(600).optional(),
+});
+
+async function confirmRestoreFile(req, res, next) {
+  try {
+    requireAdmin(req);
+    const body = restoreFileSchema.parse(req.body || {});
+    if (restoreInProgress) {
+      throw new AppError(ERROR_CODES.BIZ_INVALID_STATE, 'A restore is already running.', { status: 409 });
+    }
+    let claimed;
+    try {
+      claimed = restoreFromFile.claim({ uploadId: req.params.uploadId, userId: req.user.id, acceptRisks: body.acceptRisks });
+    } catch (err) {
+      throw new AppError(ERROR_CODES[err.code] || ERROR_CODES.BIZ_INVALID_STATE, err.message, { status: err.status || 409 });
+    }
+    restoreInProgress = true;
+    restoreFromFile
+      .run({ claimed, uploadId: req.params.uploadId, userId: req.user.id, confirmDelaySeconds: body.confirmDelaySeconds ?? 120 })
+      .catch((err) => console.warn('[backupController] restore from file failed', err.message))
+      .finally(() => { restoreInProgress = false; });
+    ok(res, { queued: true });
+  } catch (err) {
+    next(err.errors ? zodFail(err) : err);
+  }
+}
+
+async function cancelRestoreFile(req, res, next) {
+  try {
+    requireAdmin(req);
+    await restoreFromFile.drop(req.params.uploadId);
+    ok(res, { cancelled: true });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   listJobs,
   getJob,
   runManual,
   restore,
+  uploadRestoreFile,
+  confirmRestoreFile,
+  cancelRestoreFile,
   getSettings,
   updateSettings,
   diskUsage,

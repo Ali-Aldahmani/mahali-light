@@ -15,6 +15,7 @@ import BackupStatusCard from '@/components/backup/BackupStatusCard';
 import BackupJobRow from '@/components/backup/BackupJobRow';
 import RetentionSlider from '@/components/backup/RetentionSlider';
 import RestoreConfirmModal from '@/components/backup/RestoreConfirmModal';
+import RestoreFromFileCard from '@/components/backup/RestoreFromFileCard';
 import ServerFolderPicker from '@/components/backup/ServerFolderPicker';
 import { downloadBackup } from '@/services/backupService';
 import { toast } from '@/store/toastStore';
@@ -249,6 +250,8 @@ function BackupSettingsPageInner() {
           </div>
         </div>
       )}
+
+      {tab === 'history' && role === 'Admin' && canRestore && <RestoreFromFileCard />}
 
       {tab === 'settings' && (
         <SettingsForm
