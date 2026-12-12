@@ -459,6 +459,17 @@ async function receiveItems({ poId, items, employeeId, requestKey = null, delive
       performedBy: employeeId,
       notes: `Received ${items.length} line${items.length === 1 ? '' : 's'}`,
     });
+    // Cost changes from this receipt, in the same transaction.
+    for (const change of costChanges) {
+      await logActivity({
+        client,
+        entityType: 'product_variant',
+        entityId: change.variantId,
+        action: 'product.cost_updated',
+        performedBy: employeeId,
+        newValue: { oldCost: change.oldCost, newCost: change.newCost },
+      });
+    }
 
     return {
       po: updatedPo[0],

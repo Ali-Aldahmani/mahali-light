@@ -132,15 +132,16 @@ async function create(req, res, next) {
           );
         }
       }
-      return roleId;
-    });
+      await logActivity({
+        client,
+        entityType: 'role',
+        entityId: roleId,
+        action: 'role.created',
+        performedBy: req.user.id,
+        newValue: { name: body.name, permissionKeys: body.permissionKeys },
+      });
 
-    await logActivity({
-      entityType: 'role',
-      entityId: role,
-      action: 'role.created',
-      performedBy: req.user.id,
-      newValue: { name: body.name, permissionKeys: body.permissionKeys },
+      return roleId;
     });
 
     const result = await loadRoleWithPermissions(role);
@@ -179,15 +180,17 @@ async function update(req, res, next) {
       return ok(res, role);
     }
     params.push(id);
-    await query(`UPDATE roles SET ${sets.join(', ')} WHERE id = $${params.length}`, params);
-
-    await logActivity({
-      entityType: 'role',
-      entityId: id,
-      action: 'role.updated',
-      performedBy: req.user.id,
-      oldValue: { name: rows[0].name, description: rows[0].description },
-      newValue: body,
+    await withTransaction(async (client) => {
+      await client.query(`UPDATE roles SET ${sets.join(', ')} WHERE id = $${params.length}`, params);
+      await logActivity({
+        client,
+        entityType: 'role',
+        entityId: id,
+        action: 'role.updated',
+        performedBy: req.user.id,
+        oldValue: { name: rows[0].name, description: rows[0].description },
+        newValue: body,
+      });
     });
 
     const role = await loadRoleWithPermissions(id);
@@ -220,12 +223,15 @@ async function remove(req, res, next) {
       );
     }
 
-    await query('DELETE FROM roles WHERE id = $1', [id]);
-    await logActivity({
-      entityType: 'role',
-      entityId: id,
-      action: 'role.deleted',
-      performedBy: req.user.id,
+    await withTransaction(async (client) => {
+      await client.query('DELETE FROM roles WHERE id = $1', [id]);
+      await logActivity({
+        client,
+        entityType: 'role',
+        entityId: id,
+        action: 'role.deleted',
+        performedBy: req.user.id,
+      });
     });
     return ok(res, { id, deleted: true });
   } catch (err) {
@@ -281,15 +287,15 @@ async function setPermissions(req, res, next) {
           );
         }
       }
-    });
-
-    await logActivity({
-      entityType: 'role',
-      entityId: id,
-      action: 'role.permissions_updated',
-      performedBy: req.user.id,
-      oldValue: { permissionKeys: before?.permissionKeys || [] },
-      newValue: { permissionKeys: body.permissionKeys },
+      await logActivity({
+        client,
+        entityType: 'role',
+        entityId: id,
+        action: 'role.permissions_updated',
+        performedBy: req.user.id,
+        oldValue: { permissionKeys: before?.permissionKeys || [] },
+        newValue: { permissionKeys: body.permissionKeys },
+      });
     });
 
     const role = await loadRoleWithPermissions(id);

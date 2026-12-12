@@ -658,6 +658,15 @@ async function approve(req, res, next) {
         [req.user.id, id],
       );
 
+      await logActivity({
+        client,
+        entityType: 'stock_count',
+        entityId: id,
+        action: 'stock.count_approved',
+        performedBy: req.user.id,
+        notes: `Applied ${items.length} corrections`,
+      });
+
       return { count, items, variantIds };
     });
 
@@ -707,14 +716,6 @@ async function approve(req, res, next) {
         createdBy: req.user.id,
       });
     } catch (_e) { /* best-effort */ }
-
-    await logActivity({
-      entityType: 'stock_count',
-      entityId: id,
-      action: 'stock.count_approved',
-      performedBy: req.user.id,
-      notes: `Applied ${result.items.length} corrections`,
-    });
 
     const { rows } = await query(`${COUNT_SQL} WHERE c.id = $1`, [id]);
     return ok(res, hideValueImpact(req, shapeCount(rows[0])));

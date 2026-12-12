@@ -456,6 +456,15 @@ async function update(req, res, next) {
           `UPDATE products SET ${sets.join(', ')} WHERE id = $${params.length}`,
           params,
         );
+        await logActivity({
+          client,
+          entityType: 'product',
+          entityId: id,
+          action: 'product.updated',
+          performedBy: req.user.id,
+          oldValue: { name: existing[0].name },
+          newValue: body,
+        });
         if (!alertsChange) return [];
         const { rows: vs } = await client.query(
           `SELECT id FROM product_variants WHERE product_id = $1`, [id],
@@ -464,15 +473,6 @@ async function update(req, res, next) {
       });
     }
     for (const payload of newAlerts) emitEvent(req.app.get('io'), 'reorder_alert_created', payload);
-
-    await logActivity({
-      entityType: 'product',
-      entityId: id,
-      action: 'product.updated',
-      performedBy: req.user.id,
-      oldValue: { name: existing[0].name },
-      newValue: body,
-    });
 
     const { rows } = await query(`SELECT * FROM products WHERE id = $1`, [id]);
     const variants = await loadVariants(id, includeCost);
@@ -499,16 +499,18 @@ async function remove(req, res, next) {
     }
 
     // Soft delete (also for safety once invoices reference these in Phase 2+).
-    await query(
-      `UPDATE products SET is_active = false, updated_at = NOW() WHERE id = $1`,
-      [id],
-    );
-
-    await logActivity({
-      entityType: 'product',
-      entityId: id,
-      action: 'product.deleted',
-      performedBy: req.user.id,
+    await withTransaction(async (client) => {
+      await client.query(
+        `UPDATE products SET is_active = false, updated_at = NOW() WHERE id = $1`,
+        [id],
+      );
+      await logActivity({
+        client,
+        entityType: 'product',
+        entityId: id,
+        action: 'product.deleted',
+        performedBy: req.user.id,
+      });
     });
 
     emitProductChange(req, 'product_updated', { id, action: 'deleted' });

@@ -352,6 +352,21 @@ async function update(req, res, next) {
         }
       }
 
+      // A price change and its audit entry commit together (plan §11.1).
+      await logActivity({
+        client,
+        entityType: 'variant',
+        entityId: vid,
+        action: 'variant.updated',
+        performedBy: req.user.id,
+        // The old price and cost, so the history shows what a change replaced.
+        oldValue: {
+          sellingPrice: Number(existing[0].selling_price),
+          costPrice: Number(existing[0].cost_price),
+        },
+        newValue: body,
+      });
+
       // Inventory audit INV-006: a new reorder level re-evaluates this
       // variant's low-stock alert now, not at the next stock movement.
       if (body.reorderThreshold !== undefined || body.isActive !== undefined) {
@@ -362,18 +377,6 @@ async function update(req, res, next) {
     for (const payload of newAlerts) emitEvent(req.app.get('io'), 'reorder_alert_created', payload);
 
     const variant = await loadVariantWithAttributes(vid, includeCost);
-    await logActivity({
-      entityType: 'variant',
-      entityId: vid,
-      action: 'variant.updated',
-      performedBy: req.user.id,
-      // The old price and cost, so the history shows what a change replaced.
-      oldValue: {
-        sellingPrice: Number(existing[0].selling_price),
-        costPrice: Number(existing[0].cost_price),
-      },
-      newValue: body,
-    });
     emitProductChange(req, 'product_updated', { id, action: 'variant_updated', variantId: vid });
     return ok(res, variant);
   } catch (err) {
@@ -384,19 +387,22 @@ async function update(req, res, next) {
 async function remove(req, res, next) {
   try {
     const { id, vid } = req.params;
-    const { rowCount } = await query(
-      `UPDATE product_variants SET is_active = false, updated_at = NOW()
-        WHERE id = $1 AND product_id = $2`,
-      [vid, id],
-    );
-    if (!rowCount) {
-      throw new AppError(ERROR_CODES.RESOURCE_NOT_FOUND, undefined, { status: 404 });
-    }
-    await logActivity({
-      entityType: 'variant',
-      entityId: vid,
-      action: 'variant.deleted',
-      performedBy: req.user.id,
+    await withTransaction(async (client) => {
+      const { rowCount } = await client.query(
+        `UPDATE product_variants SET is_active = false, updated_at = NOW()
+          WHERE id = $1 AND product_id = $2`,
+        [vid, id],
+      );
+      if (!rowCount) {
+        throw new AppError(ERROR_CODES.RESOURCE_NOT_FOUND, undefined, { status: 404 });
+      }
+      await logActivity({
+        client,
+        entityType: 'variant',
+        entityId: vid,
+        action: 'variant.deleted',
+        performedBy: req.user.id,
+      });
     });
     emitProductChange(req, 'product_updated', { id, action: 'variant_deleted', variantId: vid });
     return ok(res, { id: vid, deleted: true });

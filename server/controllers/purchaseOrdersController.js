@@ -680,14 +680,15 @@ async function confirm(req, res, next) {
           note: 'Expected date when the order was sent', userId: req.user.id,
         });
       }
+      await logActivity({
+        client,
+        entityType: 'purchase_order',
+        entityId: id,
+        action: 'purchase_order.confirmed',
+        performedBy: req.user.id,
+      });
     });
 
-    await logActivity({
-      entityType: 'purchase_order',
-      entityId: id,
-      action: 'purchase_order.confirmed',
-      performedBy: req.user.id,
-    });
     await recheckReorderFor(id);
 
     const { rows: full } = await query(`${LIST_SELECT} WHERE po.id = $1`, [id]);
@@ -746,18 +747,6 @@ async function receive(req, res, next) {
       }
     } catch (_e) {
       // best effort
-    }
-
-    if (!result.replayed && result.costChanges.length) {
-      for (const change of result.costChanges) {
-        await logActivity({
-          entityType: 'product_variant',
-          entityId: change.variantId,
-          action: 'product.cost_updated',
-          performedBy: req.user.id,
-          newValue: { oldCost: change.oldCost, newCost: change.newCost },
-        });
-      }
     }
 
     const { rows: full } = await query(`${LIST_SELECT} WHERE po.id = $1`, [id]);

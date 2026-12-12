@@ -220,19 +220,20 @@ async function create(req, res, next) {
           WHERE p.id = $1`,
         [insertRows[0].id],
       );
+      await logActivity({
+        client,
+        entityType: 'invoice',
+        entityId: invoiceId,
+        action: 'invoice.payment_added',
+        performedBy: req.user.id,
+        newValue: { method: pay.method, tender: pay.tender, amount: body.amount },
+      });
+
       return { payment: full[0], invoice: inv, invoiceUpdatedAt };
     });
 
     const payload = { ...shape(result.payment), invoiceUpdatedAt: result.invoiceUpdatedAt };
     if (result.replayed) return ok(res, payload);
-
-    await logActivity({
-      entityType: 'invoice',
-      entityId: invoiceId,
-      action: 'invoice.payment_added',
-      performedBy: req.user.id,
-      newValue: { method: pay.method, tender: pay.tender, amount: body.amount },
-    });
 
     return created(res, payload);
   } catch (err) {

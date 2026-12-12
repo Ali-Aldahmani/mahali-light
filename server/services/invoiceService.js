@@ -1769,15 +1769,16 @@ async function applyEditRequest({ requestId, managerId, invoiceId = null, approv
       ],
     );
 
+    await logActivity({
+      client,
+      entityType: 'invoice',
+      entityId: req.invoice_id,
+      action: 'invoice.edit_applied',
+      performedBy: managerId,
+    });
+
     return { request: req, invoice, totals, stockEmits };
   }, { retryOnDeadlock: true });
-
-  await logActivity({
-    entityType: 'invoice',
-    entityId: result.request.invoice_id,
-    action: 'invoice.edit_applied',
-    performedBy: managerId,
-  });
 
   if (io) {
     for (const e of result.stockEmits) emitEvent(io, e.event, e.payload);

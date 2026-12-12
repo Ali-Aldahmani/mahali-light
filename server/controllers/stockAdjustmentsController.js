@@ -470,6 +470,14 @@ async function approve(req, res, next) {
         [req.user.id, movement.id, id],
       );
 
+      await logActivity({
+        client,
+        entityType: 'stock_adjustment',
+        entityId: id,
+        action: 'stock.adjustment_approved',
+        performedBy: req.user.id,
+      });
+
       return { reqRow, movement };
     });
 
@@ -519,13 +527,6 @@ async function approve(req, res, next) {
     } catch (_e) {
       // best-effort
     }
-
-    await logActivity({
-      entityType: 'stock_adjustment',
-      entityId: id,
-      action: 'stock.adjustment_approved',
-      performedBy: req.user.id,
-    });
 
     const { rows } = await query(`${LIST_SQL} WHERE a.id = $1`, [id]);
     return ok(res, shape(rows[0]));

@@ -168,12 +168,24 @@ async function create(req, res, next) {
     assertPasswordAllowed(body.password, { roleName: newRole.name, username: body.username });
     const hash = await hashPassword(body.password);
 
-    const { rows } = await query(
-      `INSERT INTO users (username, password_hash, role_id, employee_id, is_active)
-       VALUES ($1,$2,$3,$4,$5)
-       RETURNING id`,
-      [body.username, hash, body.roleId, body.employeeId || null, body.isActive ?? true],
-    );
+    // The account and its audit entry commit together (plan §11.1).
+    const rows = await withTransaction(async (client) => {
+      const { rows: inserted } = await client.query(
+        `INSERT INTO users (username, password_hash, role_id, employee_id, is_active)
+         VALUES ($1,$2,$3,$4,$5)
+         RETURNING id`,
+        [body.username, hash, body.roleId, body.employeeId || null, body.isActive ?? true],
+      );
+      await logActivity({
+        client,
+        entityType: 'user',
+        entityId: inserted[0].id,
+        action: 'user.created',
+        performedBy: req.user.id,
+        newValue: { username: body.username, roleId: body.roleId, employeeId: body.employeeId },
+      });
+      return inserted;
+    });
 
     // Phase 16: seed default notification preferences for the new user.
     try {
@@ -184,14 +196,6 @@ async function create(req, res, next) {
         [rows[0].id],
       );
     } catch (_e) { /* best-effort */ }
-
-    await logActivity({
-      entityType: 'user',
-      entityId: rows[0].id,
-      action: 'user.created',
-      performedBy: req.user.id,
-      newValue: { username: body.username, roleId: body.roleId, employeeId: body.employeeId },
-    });
 
     try {
       const notificationService = require('../services/notificationService');
@@ -291,11 +295,31 @@ async function update(req, res, next) {
     }
     sets.push('updated_at = NOW()');
     params.push(id);
-    await query(`UPDATE users SET ${sets.join(', ')} WHERE id = $${params.length}`, params);
-    // Individual grants belong to the old job: a demoted Manager must not keep them.
-    if (body.roleId && body.roleId !== existing[0].role_id) {
-      await query('DELETE FROM user_permissions WHERE user_id = $1', [id]);
-    }
+    // The change, the dropped grants and the audit entries commit together.
+    await withTransaction(async (client) => {
+      await client.query(`UPDATE users SET ${sets.join(', ')} WHERE id = $${params.length}`, params);
+      // Individual grants belong to the old job: a demoted Manager must not keep them.
+      if (body.roleId && body.roleId !== existing[0].role_id) {
+        await client.query('DELETE FROM user_permissions WHERE user_id = $1', [id]);
+        await logActivity({
+          client,
+          entityType: 'user',
+          entityId: id,
+          action: 'user.role_changed',
+          performedBy: req.user.id,
+          oldValue: { roleId: existing[0].role_id },
+          newValue: { roleId: body.roleId },
+        });
+      }
+      await logActivity({
+        client,
+        entityType: 'user',
+        entityId: id,
+        action: 'user.updated',
+        performedBy: req.user.id,
+        newValue: { ...body, password: body.password ? '***' : undefined },
+      });
+    });
 
     // Security changes take effect on live connections too. Deactivation or
     // a new password ends the user's sessions (keeping the one making the
@@ -315,24 +339,6 @@ async function update(req, res, next) {
     if (body.username !== undefined || body.employeeId !== undefined) {
       await presenceService.publishUserPresence(io, id);
     }
-
-    if (body.roleId && body.roleId !== existing[0].role_id) {
-      await logActivity({
-        entityType: 'user',
-        entityId: id,
-        action: 'user.role_changed',
-        performedBy: req.user.id,
-        oldValue: { roleId: existing[0].role_id },
-        newValue: { roleId: body.roleId },
-      });
-    }
-    await logActivity({
-      entityType: 'user',
-      entityId: id,
-      action: 'user.updated',
-      performedBy: req.user.id,
-      newValue: { ...body, password: body.password ? '***' : undefined },
-    });
 
     const { rows } = await query(`${USER_SELECT} WHERE u.id = $1`, [id]);
     return ok(res, shape(rows[0]));
@@ -366,13 +372,22 @@ async function softDelete(req, res, next) {
       targetUserId: id,
     });
 
-    const { rowCount } = await query(
-      `UPDATE users SET is_active = false, updated_at = NOW() WHERE id = $1`,
-      [id],
-    );
-    if (!rowCount) {
-      throw new AppError(ERROR_CODES.RESOURCE_NOT_FOUND, undefined, { status: 404 });
-    }
+    await withTransaction(async (client) => {
+      const { rowCount } = await client.query(
+        `UPDATE users SET is_active = false, updated_at = NOW() WHERE id = $1`,
+        [id],
+      );
+      if (!rowCount) {
+        throw new AppError(ERROR_CODES.RESOURCE_NOT_FOUND, undefined, { status: 404 });
+      }
+      await logActivity({
+        client,
+        entityType: 'user',
+        entityId: id,
+        action: 'user.deactivated',
+        performedBy: req.user.id,
+      });
+    });
 
     // Also kill any active sessions — and their live sockets — for the
     // deactivated user.
@@ -380,13 +395,6 @@ async function softDelete(req, res, next) {
       userId: id,
       logoutType: 'deactivated',
       reason: 'Account deactivated',
-    });
-
-    await logActivity({
-      entityType: 'user',
-      entityId: id,
-      action: 'user.deactivated',
-      performedBy: req.user.id,
     });
 
     return ok(res, { id, isActive: false });
@@ -584,14 +592,14 @@ async function setPermissions(req, res, next) {
           [id, permId, granted],
         );
       }
-    });
-
-    await logActivity({
-      entityType: 'user',
-      entityId: id,
-      action: 'user.permissions_updated',
-      performedBy: req.user.id,
-      newValue: { overridesCount: overrides.length },
+      await logActivity({
+        client,
+        entityType: 'user',
+        entityId: id,
+        action: 'user.permissions_updated',
+        performedBy: req.user.id,
+        newValue: { overridesCount: overrides.length },
+      });
     });
 
     // Live sockets reconnect so their rooms (e.g. presence) follow the change.
@@ -622,16 +630,20 @@ async function unlockLogin(req, res, next) {
       targetRoleName: targetRows[0].role_name || null,
       targetUserId: id,
     });
-    const { rowCount } = await query(
-      `DELETE FROM login_lockouts WHERE username = $1`,
-      [targetRows[0].username],
-    );
-    await logActivity({
-      entityType: 'user',
-      entityId: id,
-      action: 'user.login_unlocked',
-      performedBy: req.user.id,
-      notes: `Cleared ${rowCount} lockout(s)`,
+    const rowCount = await withTransaction(async (client) => {
+      const r = await client.query(
+        `DELETE FROM login_lockouts WHERE username = $1`,
+        [targetRows[0].username],
+      );
+      await logActivity({
+        client,
+        entityType: 'user',
+        entityId: id,
+        action: 'user.login_unlocked',
+        performedBy: req.user.id,
+        notes: `Cleared ${r.rowCount} lockout(s)`,
+      });
+      return r.rowCount;
     });
     return ok(res, { id, lockoutsCleared: rowCount });
   } catch (err) {

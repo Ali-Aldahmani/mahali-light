@@ -387,6 +387,15 @@ async function create(req, res, next) {
         userId: req.user.id,
       });
 
+      await logActivity({
+        client,
+        entityType: 'supplier_return',
+        entityId: returnId,
+        action: 'supplier_return.created',
+        performedBy: req.user.id,
+        notes: returnNumber,
+      });
+
       return { returnId, returnNumber, affectedVariants: body.items.map((i) => i.variantId) };
     }));
 
@@ -394,14 +403,6 @@ async function create(req, res, next) {
       const { rows: again } = await query(`${LIST_SELECT} WHERE sr.id = $1`, [result.returnId]);
       return ok(res, shapeReturn(again[0]));
     }
-
-    await logActivity({
-      entityType: 'supplier_return',
-      entityId: result.returnId,
-      action: 'supplier_return.created',
-      performedBy: req.user.id,
-      notes: result.returnNumber,
-    });
 
     const io = req.app.get('io');
     if (io) {
@@ -512,14 +513,14 @@ async function resolve(req, res, next) {
       // Rejected or replaced: the goods came back, so the PO is owed in full again.
       const { rows: [sr] } = await client.query(`SELECT purchase_order_id FROM supplier_returns WHERE id = $1`, [id]);
       if (sr?.purchase_order_id) await recalculatePOTotals(client, sr.purchase_order_id);
-    });
-
-    await logActivity({
-      entityType: 'supplier_return',
-      entityId: id,
-      action: 'supplier_return.resolved',
-      performedBy: req.user.id,
-      notes: body.resolution,
+      await logActivity({
+        client,
+        entityType: 'supplier_return',
+        entityId: id,
+        action: 'supplier_return.resolved',
+        performedBy: req.user.id,
+        notes: body.resolution,
+      });
     });
 
     const { rows: full } = await query(`${LIST_SELECT} WHERE sr.id = $1`, [id]);

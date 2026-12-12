@@ -331,32 +331,31 @@ async function postJournalEntryWith(client, params) {
 // journal entries from the UI). Auto-posting paths use postJournalEntryWith
 // directly so the entry rides in the source transaction.
 async function postJournalEntry(params) {
-  // A retried manual entry with the same request key returns the first one.
-  const { result: posted, replayed } = await withTransaction((client) => runOnce(client, {
+  // A retried manual entry with the same request key returns the first one
+  // (its audit row was written the first time).
+  const { result: posted } = await withTransaction((client) => runOnce(client, {
     scope: 'journal_entry_manual',
     key: params.requestKey || null,
     userId: params.userId || null,
     payload: { ...params, requestKey: undefined },
   }, async () => {
     const r = await postJournalEntryWith(client, params);
+    // The entry and its audit row commit together (plan §11.1).
+    await logActivity({
+      client,
+      entityType: 'journal_entry',
+      entityId: r.entry.id,
+      action: params.isManual ? 'journal_entry.manual_posted' : 'journal_entry.posted',
+      performedBy: params.userId || null,
+      newValue: {
+        entryNumber: r.entry.entry_number,
+        referenceType: params.referenceType,
+        referenceId: params.referenceId,
+      },
+    });
     return { entry: r.entry, lines: r.lines, period: r.period };
   }));
-  const result = posted;
-  if (replayed) return result;
-
-  await logActivity({
-    entityType: 'journal_entry',
-    entityId: result.entry.id,
-    action: params.isManual ? 'journal_entry.manual_posted' : 'journal_entry.posted',
-    performedBy: params.userId || null,
-    newValue: {
-      entryNumber: result.entry.entry_number,
-      referenceType: params.referenceType,
-      referenceId: params.referenceId,
-    },
-  });
-
-  return result;
+  return posted;
 }
 
 // =======================================================================
