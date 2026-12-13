@@ -66,7 +66,19 @@ class PostgresManager {
 
   async init() {
     if (this.isInitialized()) return false;
-    fs.mkdirSync(this.dataDir, { recursive: true });
+    // initdb must create the data folder itself. Started by an administrator
+    // (UAC off, or an elevated launch) PostgreSQL drops its admin rights; a
+    // folder we made beforehand is then owned by Administrators and initdb
+    // fails with "could not change permissions ... Permission denied".
+    fs.mkdirSync(path.dirname(this.dataDir), { recursive: true });
+    if (fs.existsSync(this.dataDir)) {
+      if (fs.readdirSync(this.dataDir).length === 0) {
+        fs.rmdirSync(this.dataDir);
+      } else {
+        // Left by an earlier attempt that failed part-way: keep it aside.
+        fs.renameSync(this.dataDir, `${this.dataDir}.failed-${Date.now()}`);
+      }
+    }
     const pwFile = path.join(os.tmpdir(), `bytecra-pw-${process.pid}-${Date.now()}`);
     fs.writeFileSync(pwFile, this.password, { mode: 0o600 });
     try {

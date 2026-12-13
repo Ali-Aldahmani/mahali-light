@@ -37,6 +37,10 @@ afterAll(async () => {
 
 describe.skipIf(!binDir)('bundled PostgreSQL manager', () => {
   it('initialises a private cluster, starts it and creates the app database', async () => {
+    // An empty data folder made beforehand (older versions did this) must
+    // not stop initdb: it has to create the folder itself, or an admin
+    // account fails with "could not change permissions".
+    fs.mkdirSync(path.join(root, 'pgdata'), { recursive: true });
     const first = await pg.up();
     expect(first.created).toBe(true);
     const conf = fs.readFileSync(path.join(root, 'pgdata', 'postgresql.conf'), 'utf8');
@@ -52,6 +56,23 @@ describe.skipIf(!binDir)('bundled PostgreSQL manager', () => {
 
     const bad = new Client({ ...pg.connection(), password: 'wrong' });
     await expect(bad.connect()).rejects.toThrow(/password authentication failed/);
+  }, 120000);
+
+  it('keeps a half-made data folder aside instead of failing or deleting it', async () => {
+    const other = fs.mkdtempSync(path.join(os.tmpdir(), 'bpg-half-'));
+    try {
+      const half = path.join(other, 'pgdata');
+      fs.mkdirSync(half);
+      fs.writeFileSync(path.join(half, 'left-behind.txt'), 'from a failed first start');
+      const m = new PostgresManager({ binDir, dataDir: half, logFile: path.join(other, 'pg.log'), port: pg.port + 1, password: 'q'.repeat(20) });
+      expect(await m.init()).toBe(true);
+      expect(fs.existsSync(path.join(half, 'PG_VERSION'))).toBe(true);
+      const aside = fs.readdirSync(other).find((n) => n.startsWith('pgdata.failed-'));
+      expect(aside).toBeTruthy();
+      expect(fs.readFileSync(path.join(other, aside, 'left-behind.txt'), 'utf8')).toBe('from a failed first start');
+    } finally {
+      fs.rmSync(other, { recursive: true, force: true });
+    }
   }, 120000);
 
   it('is idempotent and stops cleanly', async () => {
