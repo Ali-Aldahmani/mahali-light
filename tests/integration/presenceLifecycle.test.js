@@ -291,7 +291,7 @@ describe.skipIf(!enabled)('presence and logout on real PostgreSQL', () => {
       return res.body.data.find((u) => u.id === cashier.id)?.isOnline;
     };
     const s = await connect(token);
-    expect(await isOnline()).toBe(true);
+    expect(await until(async () => (await isOnline()) === true)).toBe(true);
     s.disconnect();
     // Still signed in, but the screen is gone.
     expect(await until(async () => (await isOnline()) === false)).toBe(true);

@@ -16,7 +16,8 @@ function windowsCandidates(env = process.env) {
     ['Google', 'Chrome', 'Application', 'chrome.exe'],
   ];
   const out = [];
-  for (const r of rel) for (const root of roots) out.push(path.join(root, ...r));
+  // Windows paths on every OS (tests run on Linux CI too).
+  for (const r of rel) for (const root of roots) out.push(path.win32.join(root, ...r));
   return out;
 }
 
