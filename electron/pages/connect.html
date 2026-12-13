@@ -5,18 +5,27 @@
 <body><main>
   <section id="step1">
     <h1>Connect to the server PC</h1>
-    <p>On the server PC, right-click the Bytecra POS tray icon and choose <strong>Server address for tills…</strong></p>
-    <label for="host">Server address</label>
-    <input id="host" placeholder="192.168.1.10" autocomplete="off" spellcheck="false">
-    <label for="port">Port</label>
-    <input id="port" value="443" inputmode="numeric">
-    <div class="row"><button class="btn" id="find">Connect</button></div>
+    <p>Make sure the server PC is switched on and Bytecra POS is running on it.</p>
+    <div class="searching" id="searching"><div class="spinner"></div><span>Looking for the server PC on the shop network…</span></div>
+    <div class="choices" id="list"></div>
+    <p class="hidden" id="none">No server PC found. Check that both PCs are on the same network, then <button class="btn secondary" id="again">Search again</button></p>
+    <details id="manual">
+      <summary>Enter the server address yourself</summary>
+      <p class="muted">On the server PC: right-click the Bytecra POS icon near the clock → <strong>Connect a till…</strong></p>
+      <label for="host">Server address</label>
+      <input id="host" placeholder="192.168.1.10" autocomplete="off" spellcheck="false">
+      <label for="port">Port</label>
+      <input id="port" value="443" inputmode="numeric">
+      <div class="row"><button class="btn" id="find">Connect</button></div>
+    </details>
   </section>
   <section id="step2" class="hidden">
-    <h1>Confirm the server</h1>
-    <p>Check that this fingerprint is <strong>exactly</strong> the one shown on the server PC. If it is different, do not continue — someone may be imitating the server.</p>
-    <div class="fp" id="fp"></div>
-    <div class="row"><button class="btn" id="confirm">It matches — connect</button><button class="btn secondary" id="back">Back</button></div>
+    <h1>Check the pairing code</h1>
+    <p>On the server PC, right-click the Bytecra POS icon near the clock and choose <strong>Connect a till…</strong>. It must show this same code:</p>
+    <div class="code" id="code"></div>
+    <p class="muted">If the codes are different, do not continue: you may be connecting to the wrong PC.</p>
+    <div class="row"><button class="btn" id="confirm">Same code — connect</button><button class="btn secondary" id="back">Back</button></div>
+    <details><summary>Full fingerprint</summary><div class="fp" id="fp"></div></details>
   </section>
   <div class="error" id="err" role="alert"></div>
 </main><script src="connect.js"></script></body></html>

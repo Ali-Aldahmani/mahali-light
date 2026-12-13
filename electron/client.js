@@ -1,12 +1,15 @@
 'use strict';
 
-// Till (client) mode: find the server, show its CA fingerprint for the admin
-// to confirm against the server's tray ("Server address for tills…"), pin
-// it, then load the POS from the server. See lib/certPin.js.
+// Till (client) mode: find the server (lib/discovery.js, or a typed
+// address), show its pairing code for the operator to compare with the
+// server's tray ("Connect a till…"), pin its CA, then load the POS from the
+// server. A paired till follows the same server to a new IP address. See
+// lib/certPin.js.
 
 const tls = require('tls');
 const https = require('https');
 const config = require('./lib/config');
+const discovery = require('./lib/discovery');
 
 // Connect without trusting anything yet, and read the certificate chain the
 // server presents. Returns the root (CA) fingerprint and the health result.
@@ -26,7 +29,7 @@ function probe(host, port = 443, { timeoutMs = 5000 } = {}) {
       socket.end();
       const root = [...chain].reverse().find((x) => x.ca) || chain[chain.length - 1];
       if (!root) { resolve({ ok: false, error: 'The server sent no certificate.' }); return; }
-      resolve({ ok: true, caFingerprint: root.fp, caName: root.subject || '', chainLength: chain.length });
+      resolve({ ok: true, caFingerprint: root.fp, code: discovery.pairingCode(root.fp), caName: root.subject || '', chainLength: chain.length });
     });
     socket.on('timeout', () => { socket.destroy(); resolve({ ok: false, error: 'No answer from that address. Check the IP and that the server PC is on.' }); });
     socket.on('error', (err) => resolve({ ok: false, error: err.code === 'ECONNREFUSED' ? 'The server PC refused the connection — is Bytecra POS running there?' : err.message }));
@@ -61,7 +64,21 @@ function probeHealth(c, { timeoutMs = 5000 } = {}) {
   });
 }
 
+// Paired till whose server is not at the saved address: look for the same
+// server (same pinned CA) on the network and follow it to its new address.
+// Returns true when the config was updated to a reachable address.
+async function relocate(P, c, { search } = {}) {
+  const found = await discovery.relocate(c.pinnedCaFingerprint, search ? { ...search } : undefined);
+  if (!found) return false;
+  if (found.host === c.serverHost && found.port === (c.serverPort || 443)) return false;
+  const moved = { ...c, serverHost: found.host, serverPort: found.port };
+  if (!(await probeHealth(moved))) return false;
+  config.save(P.config, { serverHost: found.host, serverPort: found.port });
+  return true;
+}
+
 function registerIpc({ handle, P, onPaired }) {
+  handle('client:discover', async () => discovery.search({ timeoutMs: 2000 }));
   handle('client:probe', async (_e, { host, port }) => probe(String(host || '').trim(), Number(port) || 443));
   handle('client:pair', async (_e, { host, port, fingerprint }) => {
     const h = String(host || '').trim();
@@ -83,4 +100,4 @@ function registerIpc({ handle, P, onPaired }) {
   });
 }
 
-module.exports = { probe, probeHealth, registerIpc };
+module.exports = { probe, probeHealth, relocate, registerIpc };

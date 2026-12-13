@@ -308,8 +308,15 @@ async function start2(win) {
     if (SMOKE) return smokeReport({ ok: true, stage: 'connect-page' });
     return undefined;
   }
-  const url = posOrigin(c);
-  const reachable = await client.probeHealth(c);
+  let url = posOrigin(c);
+  let reachable = await client.probeHealth(c);
+  // The router may have given the server PC a new address: find the same
+  // server (same pinned certificate) and follow it.
+  if (!reachable && await client.relocate(P, c).catch(() => false)) {
+    log.info(`server moved to ${cfg().serverHost}:${cfg().serverPort}`);
+    url = posOrigin(cfg());
+    reachable = true;
+  }
   if (!reachable) {
     await win.loadURL(localPage('offline.html', { server: url }));
     if (SMOKE) return smokeReport({ ok: false, stage: 'offline' });
@@ -317,7 +324,31 @@ async function start2(win) {
   }
   await win.loadURL(`${url}/`);
   if (SMOKE) return smokeCheck(win, url);
+  watchServerAddress(win);
   return undefined;
+}
+
+// Till already open when the server PC gets a new IP address: after two
+// failed checks in a row, look for the same server and reload there.
+function watchServerAddress(win) {
+  let misses = 0;
+  let busy = false;
+  setInterval(async () => {
+    if (busy || win.isDestroyed()) return;
+    busy = true;
+    try {
+      if (await client.probeHealth(cfg())) { misses = 0; return; }
+      misses += 1;
+      if (misses < 2) return;
+      if (await client.relocate(P, cfg()).catch(() => false)) {
+        misses = 0;
+        log.info(`server moved to ${cfg().serverHost}:${cfg().serverPort}; reloading`);
+        await win.loadURL(`${posOrigin(cfg())}/`);
+      }
+    } finally {
+      busy = false;
+    }
+  }, 30000).unref();
 }
 
 async function smokeCheck(win, url) {

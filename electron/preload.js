@@ -58,6 +58,7 @@ if (trusted) {
     // Local first-run / pairing pages
     setup: {
       chooseMode: invoke('setup:choose-mode'),
+      discover: invoke('client:discover'),
       probe: invoke('client:probe'),
       pair: invoke('client:pair'),
       retry: invoke('client:retry'),

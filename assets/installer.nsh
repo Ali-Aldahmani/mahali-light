@@ -19,6 +19,9 @@
   ; HTTP 80 redirect). Private/domain networks only, never public Wi-Fi.
   nsExec::ExecToLog 'netsh advfirewall firewall delete rule name="Bytecra POS"'
   nsExec::ExecToLog 'netsh advfirewall firewall add rule name="Bytecra POS" dir=in action=allow protocol=TCP localport=80,443,8443 profile=private,domain'
+  ; Tills find the server by UDP broadcast (electron/lib/discovery.js).
+  ; Same rule name, so the delete above/below removes both.
+  nsExec::ExecToLog 'netsh advfirewall firewall add rule name="Bytecra POS" dir=in action=allow protocol=UDP localport=41730 profile=private,domain'
 !macroend
 
 !macro customUnInstall

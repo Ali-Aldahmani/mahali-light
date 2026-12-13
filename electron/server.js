@@ -16,12 +16,15 @@ const { Supervisor } = require('./lib/supervisor');
 const secrets = require('./lib/secrets');
 const config = require('./lib/config');
 const log = require('./lib/log');
+const discovery = require('./lib/discovery');
 
-const WEB_PORT = 3001;
+// Development only: BYTECRA_WEB_PORT for a second server instance on one PC (tests).
+const WEB_PORT = (!app.isPackaged && Number(process.env.BYTECRA_WEB_PORT)) || 3001;
 let supervisor = null;
 let pg = null;
 let running = false;
 let lastStatus = 'stopped';
+let responder = null;
 let apiChild = null;
 const pending = new Map();
 let nextId = 1;
@@ -166,6 +169,8 @@ async function start({ P, cfg, codec, onStatus = () => {} }) {
     dataDir: P.pgdata,
     logFile: path.join(P.logs, 'postgres.log'),
     password: sec.PGPASSWORD,
+    // Development only: a second server instance on one PC (tests).
+    ...(!app.isPackaged && Number(process.env.BYTECRA_PG_PORT) ? { port: Number(process.env.BYTECRA_PG_PORT) } : {}),
   });
   if (!fs.existsSync(pg.bin('pg_ctl'))) {
     throw new Error(`PostgreSQL binaries not found in ${pg.binDir}`);
@@ -254,12 +259,21 @@ async function start({ P, cfg, codec, onStatus = () => {} }) {
     const r = await health(cfg(), P, '/login');
     return r.status > 0 && r.status !== 502;
   }, { timeoutMs: 120000, what: 'The POS pages' });
+  // Tills find this PC on the shop network (and follow it to a new IP).
+  // Best-effort: without it, tills can still type the address.
+  try {
+    responder = discovery.startResponder({
+      getInfo: () => ({ port: cfg().httpsPort || 443, fingerprint: caFingerprint(P) }),
+      onError: (err) => log.warn('till discovery unavailable', err.message),
+    });
+  } catch (err) { log.warn('till discovery unavailable', err.message); }
   status('Running');
 }
 
 async function stop() {
   if (!running) return;
   running = false;
+  if (responder) { await responder.close(); responder = null; }
   try {
     if (supervisor) await supervisor.stopAll(['web', 'api']);
   } catch (err) { log.error('stopping children', err); }
@@ -278,14 +292,17 @@ function trayItems({ P, cfg }) {
   return [
     { label: 'Server status…', click: () => require('electron').dialog.showMessageBox({ title: 'Server status', message: `Status: ${lastStatus}`, detail: JSON.stringify(supervisor ? supervisor.status() : {}, null, 2) }) },
     {
-      label: 'Server address for tills…',
+      label: 'Connect a till…',
       click: () => {
         const list = addresses();
-        const fp = caFingerprint(P) || '(not created yet)';
+        const fp = caFingerprint(P);
         require('electron').dialog.showMessageBox({
           title: 'Connect a till',
-          message: list.join('\n') || 'No network address found',
-          detail: `On the till, enter this address and confirm this fingerprint:\n\n${fp}`,
+          message: `Pairing code: ${discovery.pairingCode(fp) || '(not ready yet)'}`,
+          detail: 'On the till, install Bytecra POS and choose "This PC is a Till". '
+            + 'It finds this PC by itself. Continue only if the till shows the same pairing code.\n\n'
+            + `If the till cannot find this PC, type one of these addresses:\n${list.join('\n') || '(no network address found)'}\n\n`
+            + `Full fingerprint:\n${fp || '(not created yet)'}`,
           buttons: ['Copy address', 'Close'],
         }).then(({ response }) => { if (response === 0 && list[0]) clipboard.writeText(list[0]); });
       },

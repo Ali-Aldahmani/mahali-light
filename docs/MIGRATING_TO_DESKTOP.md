@@ -64,15 +64,21 @@ Settings → Backup → History → **Restore from a file** (Admin).
 
 ## 4. Connect the tills
 
-On the server PC: tray icon → **Server address for tills…** shows the
-address and the certificate fingerprint.
-
-On each till:
+The server PC must be on and running Bytecra POS. On each till:
 1. Install `BytecraPOS-Setup-<version>.exe` and choose **This PC is a Till**
    (tills do not need a license).
-2. Enter the server address. Compare the fingerprint with the one on the
-   server; continue only if it is exactly the same.
-3. Printers: check the receipt printer under Settings → Printers on that till.
+2. The till finds the server PC on the shop network by itself: click it.
+3. On the server PC, right-click the Bytecra POS icon near the clock →
+   **Connect a till…**. It shows a 6-digit pairing code. Continue on the till
+   only if it shows the same code.
+4. Printers: check the receipt printer under Settings → Printers on that till.
+
+If the till finds nothing (both PCs must be on the same network, set to
+**Private** in Windows), open "Enter the server address yourself" on the till
+and type an address from the **Connect a till…** window.
+
+If the router later gives the server PC a new address, the tills find it
+again by themselves (they only accept the server they were paired with).
 
 Tills that used the Docker version through a browser: remove the old browser
 shortcut so nobody sells on the old server by mistake.
