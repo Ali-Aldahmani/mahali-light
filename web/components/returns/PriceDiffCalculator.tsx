@@ -16,7 +16,7 @@ export default function PriceDiffCalculator({
     <div
       className={`rounded-xl border border-border bg-surface p-4 ${className}`}
     >
-      <div className="text-[11px] uppercase tracking-wide text-ink-muted">
+      <div className="text-[0.6875rem] uppercase tracking-wide text-ink-muted">
         Replacement comparison
       </div>
       <div className="mt-2 flex items-center justify-between gap-3">

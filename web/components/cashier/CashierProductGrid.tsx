@@ -145,12 +145,12 @@ const ProductTile = memo(function ProductTile({
         )}
       </div>
       <span className="line-clamp-2 text-sm font-medium leading-tight text-ink">{variant.productName}</span>
-      {attrs && <span className="mt-0.5 truncate text-[11px] text-ink-muted">{attrs}</span>}
+      {attrs && <span className="mt-0.5 truncate text-[0.6875rem] text-ink-muted">{attrs}</span>}
       <span className="mt-auto flex items-end justify-between gap-1 pt-1.5">
         <span className="text-base font-semibold text-accent">{price}</span>
         <span
           className={cn(
-            'text-[11px] font-medium',
+            'text-[0.6875rem] font-medium',
             stock <= 0 ? 'text-error' : stock <= 5 ? 'text-warning' : 'text-ink-muted',
           )}
         >

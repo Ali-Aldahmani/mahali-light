@@ -161,14 +161,14 @@ function AccountNode({
         <span className="text-sm font-medium text-ink">{account.name}</span>
         <span
           className={cn(
-            'rounded-full px-2 py-0.5 text-[10px] uppercase tracking-wide',
+            'rounded-full px-2 py-0.5 text-[0.625rem] uppercase tracking-wide',
             TYPE_TONE[account.type],
           )}
         >
           {account.type}
         </span>
         {account.isSystem && (
-          <span className="inline-flex items-center gap-1 text-[10px] text-ink-muted">
+          <span className="inline-flex items-center gap-1 text-[0.625rem] text-ink-muted">
             <Lock className="h-3 w-3" /> System
           </span>
         )}

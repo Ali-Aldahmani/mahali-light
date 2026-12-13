@@ -48,7 +48,7 @@ export default function PeakHoursHeatmap({
           {Array.from({ length: 24 }, (_, h) => (
             <div
               key={h}
-              className="text-[10px] text-ink-muted text-center"
+              className="text-[0.625rem] text-ink-muted text-center"
               style={{ width: cellSize, marginLeft: 2 }}
             >
               {h % 3 === 0 ? `${String(h).padStart(2, '0')}` : ''}

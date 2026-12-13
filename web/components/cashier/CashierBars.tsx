@@ -44,7 +44,7 @@ export const CashierTopBar = forwardRef<HTMLInputElement, CashierTopBarProps>(fu
     <header className="flex shrink-0 items-center gap-2 border-b border-border bg-surface px-3 py-2">
       <div className="hidden min-w-0 shrink-0 flex-col pr-2 lg:flex">
         <span className="truncate text-sm font-bold text-ink">{props.storeName}</span>
-        <span className="text-[11px] font-medium uppercase tracking-wide text-accent">Cashier Mode</span>
+        <span className="text-[0.6875rem] font-medium uppercase tracking-wide text-accent">Cashier Mode</span>
       </div>
 
       <label className="relative min-w-0 flex-1">
@@ -66,7 +66,7 @@ export const CashierTopBar = forwardRef<HTMLInputElement, CashierTopBarProps>(fu
         />
         <span className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-2">
           {props.resolving && <Loader2 className="h-4 w-4 animate-spin text-accent" aria-label="Looking up" />}
-          <kbd className="hidden rounded border border-border px-1.5 text-[10px] text-ink-muted sm:inline">F2</kbd>
+          <kbd className="hidden rounded border border-border px-1.5 text-[0.625rem] text-ink-muted sm:inline">F2</kbd>
         </span>
       </label>
 
@@ -169,7 +169,7 @@ function BarButton({
       {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <Icon className="h-5 w-5" aria-hidden />}
       {!iconOnly && <span className="sr-only sm:not-sr-only">{label}</span>}
       {hint && !iconOnly && (
-        <kbd className="hidden rounded border border-border px-1 text-[10px] text-ink-muted lg:inline">{hint}</kbd>
+        <kbd className="hidden rounded border border-border px-1 text-[0.625rem] text-ink-muted lg:inline">{hint}</kbd>
       )}
     </button>
   );

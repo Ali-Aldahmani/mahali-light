@@ -10,7 +10,7 @@ const TONE_CLASSES = {
 };
 
 const SIZE_CLASSES = {
-  sm: 'h-5 px-2 text-[11px]',
+  sm: 'h-5 px-2 text-[0.6875rem]',
   md: 'h-6 px-2.5 text-xs',
   lg: 'h-7 px-3 text-sm',
 };

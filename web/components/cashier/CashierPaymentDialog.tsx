@@ -250,7 +250,7 @@ function TenderButton({ label, onClick }: { label: string; onClick: () => void }
 function Stat({ label, value, tone = 'default' }: { label: string; value: string; tone?: 'default' | 'success' | 'warning' | 'error' }) {
   return (
     <div className="rounded-input bg-surface-2 px-2 py-2">
-      <dt className="text-[11px] text-ink-muted">{label}</dt>
+      <dt className="text-[0.6875rem] text-ink-muted">{label}</dt>
       <dd
         className={cn(
           'text-sm font-semibold',

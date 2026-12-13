@@ -97,22 +97,22 @@ export default function AnnualBillsCalendar({ payments = [], onSelectMonth }) {
               </div>
               <div className="mt-2 flex flex-wrap gap-1">
                 {b.overdue.length > 0 && (
-                  <span className="rounded-full bg-error px-1.5 text-[10px] text-white">
+                  <span className="rounded-full bg-error px-1.5 text-[0.625rem] text-white">
                     {b.overdue.length} overdue
                   </span>
                 )}
                 {b.due.length > 0 && (
-                  <span className="rounded-full bg-warning px-1.5 text-[10px] text-white">
+                  <span className="rounded-full bg-warning px-1.5 text-[0.625rem] text-white">
                     {b.due.length} due
                   </span>
                 )}
                 {b.upcoming.length > 0 && (
-                  <span className="rounded-full bg-accent px-1.5 text-[10px] text-white">
+                  <span className="rounded-full bg-accent px-1.5 text-[0.625rem] text-white">
                     {b.upcoming.length} upcoming
                   </span>
                 )}
                 {b.paid.length > 0 && (
-                  <span className="rounded-full bg-success px-1.5 text-[10px] text-white">
+                  <span className="rounded-full bg-success px-1.5 text-[0.625rem] text-white">
                     {b.paid.length} paid
                   </span>
                 )}

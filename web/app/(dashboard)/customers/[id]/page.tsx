@@ -493,7 +493,7 @@ function StatCard({
         {value}
       </div>
       {hint && (
-        <div className="text-[11px] text-ink-muted mt-0.5 truncate" title={hint}>
+        <div className="text-[0.6875rem] text-ink-muted mt-0.5 truncate" title={hint}>
           {hint}
         </div>
       )}

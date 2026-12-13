@@ -8,7 +8,7 @@ export default function SidebarBadge({ count, tone = 'accent' }) {
         : 'bg-accent text-white';
   return (
     <span
-      className={`inline-flex min-w-5 h-5 items-center justify-center rounded-full px-1.5 text-[11px] font-medium animate-pulse ${cls}`}
+      className={`inline-flex min-w-5 h-5 items-center justify-center rounded-full px-1.5 text-[0.6875rem] font-medium animate-pulse ${cls}`}
     >
       {count > 99 ? '99+' : count}
     </span>

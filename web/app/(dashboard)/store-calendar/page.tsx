@@ -195,7 +195,7 @@ function CalendarTab({ canEdit }: { canEdit: boolean }) {
           <tbody>
             {rows.map((e) => (
               <tr key={e.id} className="border-t border-border">
-                <td className={TD}>{e.name}{e.estimated && <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-700">estimate</span>}</td>
+                <td className={TD}>{e.name}{e.estimated && <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[0.625rem] text-amber-700">estimate</span>}</td>
                 <td className={TD}>{KINDS.find((k) => k.value === e.kind)?.label || e.kind}</td>
                 <td className={`${TD} whitespace-nowrap`}>{formatDate(e.startsOn)}{e.endsOn !== e.startsOn && ` – ${formatDate(e.endsOn)}`}</td>
                 <td className={`${TD} text-right`}>

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import SetupGateClient from '@/components/guards/SetupGateClient';
 import ToastViewport from '@/components/ui/Toast';
+import FontSizeApplier from '@/components/layout/FontSizeApplier';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <SetupGateClient>{children}</SetupGateClient>
         <ToastViewport />
+        <FontSizeApplier />
       </body>
     </html>
   );

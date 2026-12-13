@@ -601,7 +601,7 @@ function ProductsPageContent() {
             return (
               <span className="font-medium text-ink">
                 {Number(row.variants[0].sellingPrice || 0).toFixed(2)}{' '}
-                <span className="text-[10px] text-ink-muted font-normal">AED</span>
+                <span className="text-[0.625rem] text-ink-muted font-normal">AED</span>
               </span>
             );
           }
@@ -609,7 +609,7 @@ function ProductsPageContent() {
             return (
               <span className="font-medium text-ink">
                 {row.minPrice.toFixed(2)}{' '}
-                <span className="text-[10px] text-ink-muted font-normal">AED</span>
+                <span className="text-[0.625rem] text-ink-muted font-normal">AED</span>
               </span>
             );
           }
@@ -617,7 +617,7 @@ function ProductsPageContent() {
             return (
               <span className="text-ink font-medium text-xs">
                 {row.minPrice.toFixed(2)} – {row.maxPrice.toFixed(2)}{' '}
-                <span className="text-[10px] text-ink-muted font-normal">AED</span>
+                <span className="text-[0.625rem] text-ink-muted font-normal">AED</span>
               </span>
             );
           }
@@ -637,7 +637,7 @@ function ProductsPageContent() {
           row.totalStockValue !== undefined ? (
             <span className="text-xs text-ink-muted">
               {Number(row.totalStockValue).toFixed(2)}{' '}
-              <span className="text-[10px] font-normal">AED</span>
+              <span className="text-[0.625rem] font-normal">AED</span>
             </span>
           ) : (
             '—'
@@ -657,7 +657,7 @@ function ProductsPageContent() {
             return <span className="text-xs text-ink-muted">—</span>;
           }
           return (
-            <div className="flex flex-col gap-1 text-[11px]">
+            <div className="flex flex-col gap-1 text-[0.6875rem]">
               {r.minPrice != null && (
                 <span
                   className="inline-flex items-center rounded bg-surface-2 px-1.5 py-0.5 text-ink font-medium border border-border"
@@ -716,7 +716,7 @@ function ProductsPageContent() {
                 unitLabel={row.unitLabel}
               />
               {row.hasVariants && variants.length > 1 && (
-                <span className="text-[10px] text-ink-muted">
+                <span className="text-[0.625rem] text-ink-muted">
                   {hasOutOfStockVariant ? (
                     <span className="text-error font-medium">Some out of stock</span>
                   ) : hasLowStockVariant ? (

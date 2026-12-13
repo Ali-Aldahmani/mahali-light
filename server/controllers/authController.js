@@ -65,6 +65,7 @@ function sanitizeUser(user) {
     roleId: user.role_id,
     employeeId: user.employee_id,
     permissions: user.permissions,
+    preferences: { fontSize: user.pref_font_size || 'regular' },
   };
 }
 
@@ -378,4 +379,24 @@ async function changePassword(req, res, next) {
   }
 }
 
-module.exports = { login, logout, logoutAll, refresh, me, changePassword };
+const FONT_SIZES = ['very_small', 'small', 'regular', 'large', 'very_large'];
+const preferencesSchema = z.object({ fontSize: z.enum(FONT_SIZES) }).strict();
+
+// The signed-in user's own preferences (profile menu > Settings). Always the
+// caller's row: there is no user id in the request to point elsewhere.
+async function updatePreferences(req, res, next) {
+  try {
+    const body = preferencesSchema.parse(req.body || {});
+    const { rows } = await query(
+      `INSERT INTO user_preferences (user_id, font_size) VALUES ($1, $2)
+       ON CONFLICT (user_id) DO UPDATE SET font_size = EXCLUDED.font_size, updated_at = NOW()
+       RETURNING font_size`,
+      [req.user.id, body.fontSize],
+    );
+    return ok(res, { preferences: { fontSize: rows[0].font_size } });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { login, logout, logoutAll, refresh, me, changePassword, updatePreferences, FONT_SIZES };

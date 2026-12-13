@@ -42,8 +42,8 @@ export default function MobileScanBarcode({ scannerDeps }: { scannerDeps?: Scann
       <MobileFlowHeader title="Add new product" onBack={cancel} backSrc="/mobile/back-scan.svg" />
 
       <div className="mt-8 px-3">
-        <h2 className="font-m-work text-[14px] font-semibold text-ink">Scan barcode</h2>
-        <p className="mt-1 font-m-work text-[13px] text-ink-muted">Point your camera at the product barcode</p>
+        <h2 className="font-m-work text-[0.875rem] font-semibold text-ink">Scan barcode</h2>
+        <p className="mt-1 font-m-work text-[0.8125rem] text-ink-muted">Point your camera at the product barcode</p>
       </div>
 
       <div
@@ -63,12 +63,12 @@ export default function MobileScanBarcode({ scannerDeps }: { scannerDeps?: Scann
         {status === 'error' && error ? (
           <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
             <AlertCircle aria-hidden className="h-10 w-10 text-white/80" />
-            <p className="mt-4 font-m-work text-[14px] leading-relaxed text-white">{CAMERA_ERROR_MESSAGES[error]}</p>
+            <p className="mt-4 font-m-work text-[0.875rem] leading-relaxed text-white">{CAMERA_ERROR_MESSAGES[error]}</p>
             {canRetry && (
               <button
                 type="button"
                 onClick={retry}
-                className="mt-5 h-11 rounded-[14px] border border-white/40 px-5 font-m-work text-[14px] font-medium text-white active:bg-white/10"
+                className="mt-5 h-11 rounded-[14px] border border-white/40 px-5 font-m-work text-[0.875rem] font-medium text-white active:bg-white/10"
               >
                 Try again
               </button>
@@ -84,7 +84,7 @@ export default function MobileScanBarcode({ scannerDeps }: { scannerDeps?: Scann
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src="/mobile/camera.svg" alt="" aria-hidden className="h-12 w-12" />
                 )}
-                <p className="mt-3 font-m-work text-[13px] text-white">
+                <p className="mt-3 font-m-work text-[0.8125rem] text-white">
                   {status === 'paused' ? 'Camera paused' : 'Camera preview'}
                 </p>
               </div>
@@ -93,27 +93,27 @@ export default function MobileScanBarcode({ scannerDeps }: { scannerDeps?: Scann
               data-testid="scan-frame"
               className="h-[132px] w-full max-w-[328px] rounded-[16px] border-2 border-m-accent"
             />
-            <p role="status" className="mt-[30px] font-m-work text-[13px] text-white">
+            <p role="status" className="mt-[30px] font-m-work text-[0.8125rem] text-white">
               {status === 'detected' ? 'Barcode detected' : 'Align the barcode inside the frame'}
             </p>
           </div>
         )}
       </div>
 
-      <p className="mt-8 text-center font-m-work text-[13px] text-ink-muted">
+      <p className="mt-8 text-center font-m-work text-[0.8125rem] text-ink-muted">
         The product details will be filled automatically.
       </p>
 
       <Link
         href={MANUAL_PATH}
-        className="mx-3 mt-8 flex h-[52px] items-center justify-center rounded-[14px] border border-m-line bg-white font-m-work text-[14px] font-medium text-m-accent active:bg-m-field"
+        className="mx-3 mt-8 flex h-[52px] items-center justify-center rounded-[14px] border border-m-line bg-white font-m-work text-[0.875rem] font-medium text-m-accent active:bg-m-field"
       >
         Enter barcode manually
       </Link>
       <button
         type="button"
         onClick={cancel}
-        className="mx-3 mt-3 flex h-12 items-center justify-center font-m-work text-[14px] font-medium text-ink-muted active:opacity-60"
+        className="mx-3 mt-3 flex h-12 items-center justify-center font-m-work text-[0.875rem] font-medium text-ink-muted active:opacity-60"
       >
         Cancel
       </button>

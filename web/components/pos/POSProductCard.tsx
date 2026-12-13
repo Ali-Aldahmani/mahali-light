@@ -68,7 +68,7 @@ export default function POSProductCard({
             {variant.productName}
           </div>
           {variant.sku && (
-            <div className="text-[11px] text-ink-muted mt-0.5 truncate">
+            <div className="text-[0.6875rem] text-ink-muted mt-0.5 truncate">
               {variant.sku}
             </div>
           )}
@@ -82,7 +82,7 @@ export default function POSProductCard({
           {attrPills.map((a, i) => (
             <span
               key={i}
-              className="inline-flex items-center rounded-full bg-surface-2 px-2 py-0.5 text-[10px] text-ink-muted"
+              className="inline-flex items-center rounded-full bg-surface-2 px-2 py-0.5 text-[0.625rem] text-ink-muted"
             >
               {a.value}
               {a.unit || ''}
@@ -94,7 +94,7 @@ export default function POSProductCard({
         <div className="text-base font-semibold text-accent">
           {formatCurrency(variant.sellingPrice || 0)}
         </div>
-        <div className="text-[11px] text-ink-muted">
+        <div className="text-[0.6875rem] text-ink-muted">
           per {variant.unitLabel || 'pcs'}
         </div>
       </div>

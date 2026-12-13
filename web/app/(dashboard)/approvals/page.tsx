@@ -52,7 +52,7 @@ function Section({
         <div className="flex items-center gap-2">
           <h2 className="text-sm font-semibold text-ink">{title}</h2>
           {count > 0 && (
-            <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-semibold text-white">
+            <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-accent px-1.5 text-[0.6875rem] font-semibold text-white">
               {count}
             </span>
           )}
@@ -255,7 +255,7 @@ export default function ApprovalsPage() {
                     {r.request_number}
                   </Link>
                   {r.no_invoice_return && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-error-light px-1.5 py-0.5 text-[10px] font-medium text-error">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-error-light px-1.5 py-0.5 text-[0.625rem] font-medium text-error">
                       <AlertTriangle size={10} />
                       No invoice
                     </span>

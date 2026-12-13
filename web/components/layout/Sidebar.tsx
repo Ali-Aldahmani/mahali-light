@@ -265,7 +265,7 @@ export default function Sidebar() {
             return (
               <p
                 key={`section-${idx}`}
-                className="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
+                className="px-3 pt-4 pb-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-ink-muted"
               >
                 {item.section}
               </p>
@@ -315,7 +315,7 @@ export default function Sidebar() {
           </div>
         )}
         {!collapsed && unreadCount > 0 && (
-          <p className="px-3 text-[11px] text-ink-muted">{unreadCount} unread notifications</p>
+          <p className="px-3 text-[0.6875rem] text-ink-muted">{unreadCount} unread notifications</p>
         )}
       </div>
     </aside>

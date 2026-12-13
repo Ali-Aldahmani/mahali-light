@@ -28,7 +28,7 @@
   border-radius: 6px;
   background: theme('colors.surface');
   font-family: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   line-height: 1;
   color: theme('colors.ink.DEFAULT');
@@ -40,7 +40,7 @@
   min-width: 20px;
   height: 20px;
   padding: 0 5px;
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 .kbd[data-pressed] {
@@ -69,7 +69,7 @@
 .field[data-disabled] { opacity: 0.55; }
 
 .label {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: theme('colors.ink.DEFAULT');
 }
@@ -148,7 +148,7 @@
 }
 
 .placeholder {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: theme('colors.ink.muted');
   white-space: nowrap;
 }
@@ -194,7 +194,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 4px 12px;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 18px;
   color: theme('colors.ink.muted');
 }
@@ -268,7 +268,7 @@
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: theme('colors.ink.DEFAULT');
   outline: none;
 }
@@ -277,7 +277,7 @@
 
 .count {
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: theme('colors.ink.muted');
 }
 
@@ -303,7 +303,7 @@
 .groupLabel {
   margin: 0;
   padding: 10px 2px 4px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -337,14 +337,14 @@
 .item[data-match] .itemInner { background: theme('colors.accent.light'); }
 
 .itemLabel {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: theme('colors.ink.DEFAULT');
 }
 
 .empty {
   margin: 0;
   padding: 20px 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   text-align: center;
   color: theme('colors.ink.muted');
 }

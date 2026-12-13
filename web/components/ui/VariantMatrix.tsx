@@ -194,7 +194,7 @@ function SortBtn({ label, active, dir, onClick }) {
       )}
     >
       {label}
-      {active && <span className="text-[10px]">{dir === 'asc' ? '▲' : '▼'}</span>}
+      {active && <span className="text-[0.625rem]">{dir === 'asc' ? '▲' : '▼'}</span>}
     </button>
   );
 }

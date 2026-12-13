@@ -43,8 +43,8 @@ export function MobileEmpty({ title, description }: { title: string; description
       <span className="flex h-12 w-12 items-center justify-center rounded-full bg-m-field text-ink-muted">
         <Inbox size={22} aria-hidden />
       </span>
-      <p className="mt-3 font-m-inter text-[14px] font-semibold text-ink">{title}</p>
-      {description && <p className="mt-1 font-m-inter text-[12px] text-ink-muted">{description}</p>}
+      <p className="mt-3 font-m-inter text-[0.875rem] font-semibold text-ink">{title}</p>
+      {description && <p className="mt-1 font-m-inter text-[0.75rem] text-ink-muted">{description}</p>}
     </MobileCard>
   );
 }
@@ -55,12 +55,12 @@ export function MobileError({ message, onRetry }: { message: string; onRetry?: (
       <span className="flex h-12 w-12 items-center justify-center rounded-full bg-error-light text-error">
         <AlertCircle size={22} aria-hidden />
       </span>
-      <p className="mt-3 font-m-inter text-[14px] text-ink">{message}</p>
+      <p className="mt-3 font-m-inter text-[0.875rem] text-ink">{message}</p>
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="mt-4 inline-flex h-11 items-center gap-2 rounded-[14px] border border-m-line bg-white px-5 font-m-work text-[14px] font-medium text-m-accent active:bg-m-field"
+          className="mt-4 inline-flex h-11 items-center gap-2 rounded-[14px] border border-m-line bg-white px-5 font-m-work text-[0.875rem] font-medium text-m-accent active:bg-m-field"
         >
           <RefreshCw size={16} aria-hidden />
           Try again
@@ -75,7 +75,7 @@ export function MobilePermissionNote({ className }: { className?: string }) {
   return (
     <MobileCard className={cn('flex items-center gap-3 p-4', className)}>
       <Lock size={18} className="shrink-0 text-ink-muted" aria-hidden />
-      <p className="font-m-inter text-[13px] text-ink-muted">{PERMISSION_DENIED_MESSAGE}</p>
+      <p className="font-m-inter text-[0.8125rem] text-ink-muted">{PERMISSION_DENIED_MESSAGE}</p>
     </MobileCard>
   );
 }
@@ -96,11 +96,11 @@ function FullScreenNotice({
       <span className="flex h-[72px] w-[72px] items-center justify-center rounded-[18px] bg-m-field text-ink">
         {icon}
       </span>
-      <h1 className="mt-6 font-m-work text-[22px] font-semibold text-ink">{title}</h1>
-      <p className="mt-2 max-w-[320px] font-m-work text-[14px] leading-relaxed text-ink-muted">{message}</p>
+      <h1 className="mt-6 font-m-work text-[1.375rem] font-semibold text-ink">{title}</h1>
+      <p className="mt-2 max-w-[320px] font-m-work text-[0.875rem] leading-relaxed text-ink-muted">{message}</p>
       <Link
         href={MOBILE_HOME}
-        className="mt-8 flex h-[52px] w-full max-w-[392px] items-center justify-center rounded-[14px] bg-m-accent font-m-work text-[14px] font-semibold text-white active:opacity-80"
+        className="mt-8 flex h-[52px] w-full max-w-[392px] items-center justify-center rounded-[14px] bg-m-accent font-m-work text-[0.875rem] font-semibold text-white active:opacity-80"
       >
         Go to dashboard
       </Link>

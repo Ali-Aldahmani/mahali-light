@@ -249,7 +249,7 @@ function Field({
 }) {
   return (
     <div>
-      <div className="text-[11px] uppercase tracking-wide text-ink-muted">
+      <div className="text-[0.6875rem] uppercase tracking-wide text-ink-muted">
         {label}
       </div>
       <div className="text-sm text-ink">{value || '—'}</div>

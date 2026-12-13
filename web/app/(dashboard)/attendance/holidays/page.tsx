@@ -147,7 +147,7 @@ function CalendarView({ year, holidays }: { year: number; holidays: Holiday[] })
         return (
           <div key={month} className="rounded-card border border-border bg-surface p-3 shadow-card">
             <p className="mb-2 text-sm font-semibold">{name}</p>
-            <div className="grid grid-cols-7 gap-1 text-center text-[10px] text-ink-muted">
+            <div className="grid grid-cols-7 gap-1 text-center text-[0.625rem] text-ink-muted">
               {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
                 <span key={i}>{d}</span>
               ))}
@@ -165,7 +165,7 @@ function CalendarView({ year, holidays }: { year: number; holidays: Holiday[] })
                     key={day}
                     title={h ? `${h.name} (${h.type})` : ''}
                     className={cn(
-                      'inline-flex h-6 w-6 items-center justify-center rounded-md text-[11px]',
+                      'inline-flex h-6 w-6 items-center justify-center rounded-md text-[0.6875rem]',
                       h
                         ? h.type === 'company'
                           ? 'bg-accent-light text-accent'

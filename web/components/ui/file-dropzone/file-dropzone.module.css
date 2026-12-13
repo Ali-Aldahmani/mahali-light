@@ -166,7 +166,7 @@
 
 .label {
   display: inline-grid;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 20px;
 }
@@ -178,7 +178,7 @@
 
 .hint {
   margin-top: 2px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 18px;
   color: theme('colors.ink.muted');
 }
@@ -191,7 +191,7 @@
 .note {
   display: block;
   padding-top: 6px;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 16px;
   color: rgb(107 114 128 / 0.8);
 }
@@ -208,7 +208,7 @@
   align-items: flex-start;
   gap: 6px;
   padding-top: 8px;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 18px;
   color: theme('colors.error.DEFAULT');
 }
@@ -286,7 +286,7 @@
 
 .name {
   overflow: hidden;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 500;
   line-height: 18px;
   color: theme('colors.ink.DEFAULT');
@@ -299,7 +299,7 @@
   min-width: 0;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 18px;
   font-variant-numeric: tabular-nums;
   color: theme('colors.ink.muted');
@@ -392,7 +392,7 @@
 .retry {
   gap: 4px;
   padding: 0 8px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   white-space: nowrap;
 }

@@ -71,7 +71,7 @@ export default function PaymentHistoryTable({
         r.reversedAt ? (
           <span title={r.reversalReason || undefined}>
             {r.employeeUsername || '—'}
-            <span className="ml-1.5 rounded-full bg-error-light px-1.5 py-0.5 text-[11px] font-medium text-error">
+            <span className="ml-1.5 rounded-full bg-error-light px-1.5 py-0.5 text-[0.6875rem] font-medium text-error">
               Reversed{r.reversedByUsername ? ` by ${r.reversedByUsername}` : ''}
             </span>
           </span>

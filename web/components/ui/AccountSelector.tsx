@@ -78,7 +78,7 @@ export default function AccountSelector({
             <span className="truncate">{selected.name}</span>
             <span
               className={cn(
-                'ml-auto text-[10px] uppercase tracking-wide rounded-full px-1.5 py-0.5',
+                'ml-auto text-[0.625rem] uppercase tracking-wide rounded-full px-1.5 py-0.5',
                 TYPE_TONE[selected.type],
               )}
             >
@@ -108,7 +108,7 @@ export default function AccountSelector({
           ) : (
             grouped.map((g) => (
               <div key={g.type} className="py-1">
-                <div className="px-3 py-1 text-[10px] uppercase tracking-wide text-ink-muted">
+                <div className="px-3 py-1 text-[0.625rem] uppercase tracking-wide text-ink-muted">
                   {g.type}
                 </div>
                 {g.items.map((a) => (

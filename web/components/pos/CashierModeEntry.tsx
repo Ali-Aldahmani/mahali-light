@@ -30,7 +30,7 @@ export default function CashierModeEntry({
         'hover:bg-accent-hover hover:shadow-md hover:shadow-accent/30',
         'active:scale-[0.97]',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
-        compact ? 'h-9 gap-2 pl-2.5 pr-3 text-[13px]' : 'h-10 gap-2.5 pl-3 pr-4 text-sm',
+        compact ? 'h-9 gap-2 pl-2.5 pr-3 text-[0.8125rem]' : 'h-10 gap-2.5 pl-3 pr-4 text-sm',
         className,
       )}
     >

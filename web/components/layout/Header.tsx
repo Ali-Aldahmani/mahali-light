@@ -24,7 +24,9 @@ export default function Header({ title }: { title?: string }) {
         <h2 className="text-base font-semibold text-ink truncate">{title || ''}</h2>
       </div>
 
-      <div className="flex items-center gap-3">
+      {/* min-w-0: at a large font size the search box narrows instead of
+          pushing the account menu off screen. */}
+      <div className="flex min-w-0 items-center gap-3">
         <HeaderCommandPalette />
         {canSell && !onPos && <CashierModeEntry compact />}
         <PCIdentifierBadge />

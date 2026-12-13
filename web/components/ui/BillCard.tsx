@@ -34,7 +34,7 @@ export default function BillCard({ bill, onPay, compact = false }) {
           <div className="text-sm font-semibold">
             {amt > 0 ? `AED ${amt.toFixed(2)}` : 'Variable'}
           </div>
-          <div className="text-[11px] text-ink-muted">{bill.dueDate}</div>
+          <div className="text-[0.6875rem] text-ink-muted">{bill.dueDate}</div>
         </div>
         {onPay && (
           <Button size="sm" variant="primary" onClick={() => onPay(bill)}>

@@ -348,7 +348,7 @@ function InvoicesPageContent() {
             <span className="inline-flex items-center gap-1.5">
               <AvatarGroup size="sm" label="Created by" members={[{ name: r.createdByUsername }]} />
               {r.pcIdentifier && (
-                <span className="text-[11px] text-ink-muted" title="Till / PC">
+                <span className="text-[0.6875rem] text-ink-muted" title="Till / PC">
                   {r.pcIdentifier}
                 </span>
               )}

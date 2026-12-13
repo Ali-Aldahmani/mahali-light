@@ -8,18 +8,20 @@ import { SettingsCommand } from '@/components/ui/settings-command';
 import type { SettingsValues } from '@/components/ui/settings-command';
 import { useQuickActionStore } from '@/store/quickActionStore';
 import { motionTokens } from '@/lib/motion-tokens';
-import { SETTINGS, SETTINGS_DEFAULTS, SETTINGS_SECTIONS, SETTINGS_SUGGESTED } from './settingsCatalog';
+import { useAuthStore } from '@/store/authStore';
+import { saveMyPreferences } from '@/services/authService';
+import { DEFAULT_FONT_SIZE, applyFontSize, isFontSize } from '@/lib/preferences/fontSize';
+import { SETTINGS, SETTINGS_SECTIONS, SETTINGS_SUGGESTED } from './settingsCatalog';
 
-// Front end only: "saved" values live in memory for this session.
-let savedThisSession: SettingsValues = SETTINGS_DEFAULTS;
-
-/** The Settings command in a large dialog, opened from the profile menu. */
+/** The signed-in user's own settings, in a large dialog opened from the profile menu. */
 export default function SettingsDialog() {
   const open = useQuickActionStore((s) => s.settingsOpen);
   const close = useQuickActionStore((s) => s.closeSettings);
   const reduced = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
+  const savedFontSize = useAuthStore((s) => s.user?.preferences?.fontSize) || DEFAULT_FONT_SIZE;
+  const saved: SettingsValues = { fontSize: savedFontSize };
   const returnTo = useRef<HTMLElement | null>(null);
 
   useEffect(() => setMounted(true), []);
@@ -37,6 +39,9 @@ export default function SettingsDialog() {
     document.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
     return () => {
+      // Closed without saving: back to the saved size (the live preview
+      // below may have changed it).
+      applyFontSize(useAuthStore.getState().user?.preferences?.fontSize);
       cancelAnimationFrame(frame);
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
@@ -73,11 +78,14 @@ export default function SettingsDialog() {
               title="Settings"
               sections={SETTINGS_SECTIONS}
               settings={SETTINGS}
-              defaultValues={savedThisSession}
+              defaultValues={saved}
               suggested={SETTINGS_SUGGESTED}
+              // Shows the new size at once; Save keeps it, Discard or closing undoes it.
+              onValuesChange={(values) => {
+                if (isFontSize(values.fontSize)) applyFontSize(values.fontSize);
+              }}
               onSave={async (values) => {
-                await new Promise((r) => setTimeout(r, 600));
-                savedThisSession = values;
+                if (isFontSize(values.fontSize)) await saveMyPreferences({ fontSize: values.fontSize });
               }}
             />
             <button

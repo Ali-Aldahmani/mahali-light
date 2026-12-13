@@ -61,7 +61,7 @@ export default function ReorderTable({
                 <td className={cn('px-3 py-2 text-right', low && 'text-error font-semibold')}>
                   {formatQty(r.current_stock)} {r.unit_label || ''}
                   {r.expected_stockout_date && Number(r.daily_avg_sales) > 0 && (
-                    <div className="text-[10px] font-normal text-ink-muted">runs out ~{r.expected_stockout_date}</div>
+                    <div className="text-[0.625rem] font-normal text-ink-muted">runs out ~{r.expected_stockout_date}</div>
                   )}
                 </td>
                 <td className="px-3 py-2 text-right">{formatQty(r.on_order || 0)}</td>
@@ -71,7 +71,7 @@ export default function ReorderTable({
                     <span className="font-normal text-ink-muted">Wait</span>
                   )}
                   {r.basis === 'reorder_level' && (
-                    <div className="text-[10px] font-normal text-ink-muted">from the item's reorder level</div>
+                    <div className="text-[0.625rem] font-normal text-ink-muted">from the item's reorder level</div>
                   )}
                 </td>
                 <td className="px-3 py-2 text-right text-xs text-ink-muted">
@@ -87,7 +87,7 @@ export default function ReorderTable({
                     <Info className="h-3 w-3" />
                     {r.confidence || 'low'}
                   </span>
-                  <div className="text-[10px] text-ink-muted mt-1">
+                  <div className="text-[0.625rem] text-ink-muted mt-1">
                     {r.based_on_months || 0} mo history
                   </div>
                 </td>

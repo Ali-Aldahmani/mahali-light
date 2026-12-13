@@ -75,20 +75,20 @@ export default function CartItem({
           <div className="text-sm font-medium text-ink truncate flex items-center gap-1.5">
             {item.productName}
             {item.isCustom && (
-              <span className="shrink-0 rounded-full bg-warning-light text-warning text-[10px] font-medium px-1.5 py-0.5">
+              <span className="shrink-0 rounded-full bg-warning-light text-warning text-[0.625rem] font-medium px-1.5 py-0.5">
                 {item.thirdPartyName ? `Third-party · ${item.thirdPartyName}` : 'Custom'}
               </span>
             )}
           </div>
           {item.attributes?.length > 0 && (
-            <div className="text-[11px] text-ink-muted truncate">
+            <div className="text-[0.6875rem] text-ink-muted truncate">
               {item.attributes
                 .map((a) => `${a.value}${a.unit || ''}`)
                 .join(' · ')}
             </div>
           )}
           {item.sku && (
-            <div className="text-[11px] text-ink-muted">{item.sku}</div>
+            <div className="text-[0.6875rem] text-ink-muted">{item.sku}</div>
           )}
         </div>
         <button
@@ -126,7 +126,7 @@ export default function CartItem({
               onValueChange={(n) => onQtyChange(n)}
             />
           )}
-          <span className="text-[11px] text-ink-muted ml-1">
+          <span className="text-[0.6875rem] text-ink-muted ml-1">
             × {formatCurrency(item.unitPrice)}
           </span>
         </div>
@@ -153,7 +153,7 @@ export default function CartItem({
           value={Number(item.discountPercent) || 0}
           onValueChange={(n) => onDiscountChange({ percent: n })}
         />
-        <span className="text-[11px] text-ink-muted">or</span>
+        <span className="text-[0.6875rem] text-ink-muted">or</span>
         <NumberField
           size="sm"
           width={164}
@@ -173,7 +173,7 @@ export default function CartItem({
       </div>
 
       {restrictionHint && (
-        <div className="text-[10px] text-warning flex items-center gap-1">
+        <div className="text-[0.625rem] text-warning flex items-center gap-1">
           <ShieldAlert className="h-2.5 w-2.5 shrink-0" />
           {restrictionHint}
         </div>

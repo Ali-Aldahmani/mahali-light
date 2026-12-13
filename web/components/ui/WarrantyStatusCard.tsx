@@ -157,7 +157,7 @@ export default function WarrantyStatusCard({
 function Field({ label, value, mono = false }) {
   return (
     <div>
-      <div className="text-[11px] uppercase tracking-wider text-ink-muted">
+      <div className="text-[0.6875rem] uppercase tracking-wider text-ink-muted">
         {label}
       </div>
       <div className={`text-ink ${mono ? 'font-mono' : ''}`}>{value}</div>

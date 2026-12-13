@@ -46,12 +46,12 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="block text-[12px] font-medium text-ink-muted">
+      <label htmlFor={htmlFor} className="block text-[0.75rem] font-medium text-ink-muted">
         {label}
       </label>
       <div className="mt-1.5">{children}</div>
       {error && (
-        <p id={errorId} className="mt-1 text-[12px] text-error">
+        <p id={errorId} className="mt-1 text-[0.75rem] text-error">
           {error}
         </p>
       )}
@@ -60,7 +60,7 @@ function Field({
 }
 
 const INPUT =
-  'h-12 w-full rounded-[12px] border bg-white px-4 text-[16px] font-medium text-ink placeholder:font-normal placeholder:text-m-hint outline-none focus:border-m-accent disabled:opacity-60';
+  'h-12 w-full rounded-[12px] border bg-white px-4 text-[1rem] font-medium text-ink placeholder:font-normal placeholder:text-m-hint outline-none focus:border-m-accent disabled:opacity-60';
 
 export default function MobileProductDetails() {
   const createKey = useRequestKey();
@@ -199,21 +199,21 @@ export default function MobileProductDetails() {
         <span className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-success-light text-success">
           <CheckCircle2 aria-hidden className="h-9 w-9" />
         </span>
-        <h1 id="m-product-added" role="status" className="mt-6 text-[22px] font-semibold text-ink">
+        <h1 id="m-product-added" role="status" className="mt-6 text-[1.375rem] font-semibold text-ink">
           {PRODUCT_ADDED_MESSAGE}
         </h1>
-        <p className="mt-2 text-[14px] text-ink-muted">{created.name}</p>
+        <p className="mt-2 text-[0.875rem] text-ink-muted">{created.name}</p>
         <button
           type="button"
           onClick={() => router.replace('/m/products/new')}
-          className="mt-10 flex h-[52px] w-full items-center justify-center rounded-[14px] bg-m-accent text-[14px] font-semibold text-white active:opacity-80"
+          className="mt-10 flex h-[52px] w-full items-center justify-center rounded-[14px] bg-m-accent text-[0.875rem] font-semibold text-white active:opacity-80"
         >
           Add another product
         </button>
         <button
           type="button"
           onClick={() => router.replace(MOBILE_HOME)}
-          className="mt-3 flex h-12 w-full items-center justify-center text-[14px] font-medium text-ink-muted active:opacity-60"
+          className="mt-3 flex h-12 w-full items-center justify-center text-[0.875rem] font-medium text-ink-muted active:opacity-60"
         >
           Back to dashboard
         </button>
@@ -235,9 +235,9 @@ export default function MobileProductDetails() {
           <div role="alert" className="flex gap-3 rounded-[14px] border border-error/30 bg-error-light p-4">
             <AlertCircle aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-error" />
             <div className="min-w-0">
-              <p className="text-[14px] font-medium text-error">{DUPLICATE_BARCODE_MESSAGE}</p>
+              <p className="text-[0.875rem] font-medium text-error">{DUPLICATE_BARCODE_MESSAGE}</p>
               {existing && (
-                <p className="mt-1 break-words text-[13px] text-ink">
+                <p className="mt-1 break-words text-[0.8125rem] text-ink">
                   {existing.name}
                   {existing.sku ? <span className="text-ink-muted"> · SKU {existing.sku}</span> : null}
                 </p>
@@ -245,14 +245,14 @@ export default function MobileProductDetails() {
               <button
                 type="button"
                 onClick={scanAnother}
-                className="mt-3 h-11 rounded-[12px] border border-m-line bg-white px-4 text-[14px] font-medium text-m-accent active:bg-m-field"
+                className="mt-3 h-11 rounded-[12px] border border-m-line bg-white px-4 text-[0.875rem] font-medium text-m-accent active:bg-m-field"
               >
                 Scan another barcode
               </button>
             </div>
           </div>
         ) : (
-          <p className="text-[13px] font-medium text-success">
+          <p className="text-[0.8125rem] font-medium text-success">
             {source === 'manual' ? 'Barcode entered manually' : 'Barcode scanned successfully'}
           </p>
         )}
@@ -264,11 +264,11 @@ export default function MobileProductDetails() {
           <img src="/mobile/product-image.svg" alt="" aria-hidden className="h-9 w-9" />
         </span>
         <div className="min-w-0">
-          <p className="line-clamp-2 break-words text-[16px] font-semibold text-ink">{name.trim() || 'Product name'}</p>
-          <p data-testid="details-barcode" className="mt-2 text-[13px] tracking-wide text-ink-muted">
+          <p className="line-clamp-2 break-words text-[1rem] font-semibold text-ink">{name.trim() || 'Product name'}</p>
+          <p data-testid="details-barcode" className="mt-2 text-[0.8125rem] tracking-wide text-ink-muted">
             {barcode}
           </p>
-          <p className="mt-2 flex items-center gap-1.5 text-[12px] text-ink-muted">
+          <p className="mt-2 flex items-center gap-1.5 text-[0.75rem] text-ink-muted">
             {lookup === 'checking' && <Loader2 aria-hidden className="h-3 w-3 animate-spin" />}
             {lookup === 'checking' ? 'Checking barcode…' : 'Review the basic details before saving.'}
           </p>
@@ -297,7 +297,7 @@ export default function MobileProductDetails() {
 
         <Field label="Selling price" htmlFor={ids.price} error={errors.sellingPrice} errorId={ids.priceErr}>
           <div className="relative">
-            <span aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[16px] font-medium text-ink">
+            <span aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[1rem] font-medium text-ink">
               AED
             </span>
             <input
@@ -361,7 +361,7 @@ export default function MobileProductDetails() {
           </div>
         </Field>
         {categories.error && (
-          <p className="text-[12px] text-error">
+          <p className="text-[0.75rem] text-error">
             Categories could not be loaded.{' '}
             <button type="button" onClick={categories.reload} className="min-h-[44px] font-medium text-m-accent underline">
               Retry
@@ -370,12 +370,12 @@ export default function MobileProductDetails() {
         )}
       </div>
 
-      <p className="mt-5 px-3 text-center text-[12px] text-ink-muted">
+      <p className="mt-5 px-3 text-center text-[0.75rem] text-ink-muted">
         You can add advanced information later from the desktop.
       </p>
 
       {submitError && (
-        <div role="alert" className="mx-3 mt-5 rounded-[14px] bg-error-light px-4 py-3 text-[14px] text-error">
+        <div role="alert" className="mx-3 mt-5 rounded-[14px] bg-error-light px-4 py-3 text-[0.875rem] text-error">
           {submitError}
         </div>
       )}
@@ -383,7 +383,7 @@ export default function MobileProductDetails() {
       <button
         type="submit"
         disabled={disabled}
-        className="mx-3 mt-8 flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-m-accent text-[14px] font-semibold text-white active:opacity-80 disabled:opacity-60"
+        className="mx-3 mt-8 flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-m-accent text-[0.875rem] font-semibold text-white active:opacity-80 disabled:opacity-60"
       >
         {saving && <Loader2 aria-hidden className="h-4 w-4 animate-spin" />}
         {saving ? 'Saving…' : 'Save product'}
@@ -392,7 +392,7 @@ export default function MobileProductDetails() {
         type="button"
         onClick={cancel}
         disabled={saving}
-        className="mx-3 mt-3 flex h-12 items-center justify-center text-[14px] font-medium text-ink-muted active:opacity-60"
+        className="mx-3 mt-3 flex h-12 items-center justify-center text-[0.875rem] font-medium text-ink-muted active:opacity-60"
       >
         Cancel
       </button>

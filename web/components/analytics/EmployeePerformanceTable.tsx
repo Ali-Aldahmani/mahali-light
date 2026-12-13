@@ -114,7 +114,7 @@ export default function EmployeePerformanceTable({ rows = [], compact = false, t
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <div className="mt-1 text-[10px] text-ink-muted text-right">
+                  <div className="mt-1 text-[0.625rem] text-ink-muted text-right">
                     {pct.toFixed(0)}%
                   </div>
                 </td>

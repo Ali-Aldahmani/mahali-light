@@ -82,11 +82,11 @@ export default function CashierCart(props: CashierCartProps) {
             <span className="block truncate text-sm font-medium text-ink">
               {isGuest ? 'Guest customer' : customer.name}
             </span>
-            <span className="block truncate text-[11px] text-ink-muted">
+            <span className="block truncate text-[0.6875rem] text-ink-muted">
               {isGuest ? 'Tap to select or add a customer' : customer.phone || 'Registered customer'}
             </span>
           </span>
-          <kbd className="hidden shrink-0 rounded border border-border px-1.5 text-[10px] text-ink-muted lg:inline">F6</kbd>
+          <kbd className="hidden shrink-0 rounded border border-border px-1.5 text-[0.625rem] text-ink-muted lg:inline">F6</kbd>
         </button>
         {!isGuest && (
           <button
@@ -249,12 +249,12 @@ const CartLine = memo(function CartLine({
           <span className="block truncate text-sm font-medium text-ink">
             {line.productName}
             {line.isCustom && (
-              <span className="ml-1.5 rounded-full bg-warning-light px-1.5 py-0.5 text-[10px] font-medium text-warning">
+              <span className="ml-1.5 rounded-full bg-warning-light px-1.5 py-0.5 text-[0.625rem] font-medium text-warning">
                 {line.thirdPartyName ? `Third-party · ${line.thirdPartyName}` : 'Custom'}
               </span>
             )}
           </span>
-          <span className="block truncate text-[11px] text-ink-muted">
+          <span className="block truncate text-[0.6875rem] text-ink-muted">
             {formatCurrency(line.unitPrice)} / {line.unitLabel || 'pcs'}
             {attrs ? ` · ${attrs}` : ''}
           </span>
@@ -262,7 +262,7 @@ const CartLine = memo(function CartLine({
         <span className="shrink-0 pt-0.5 text-right text-sm font-semibold text-ink">
           {formatCurrency(line.lineTotal)}
           {Number(line.lineDiscount) > 0 && (
-            <span className="block text-[11px] font-normal text-success">
+            <span className="block text-[0.6875rem] font-normal text-success">
               −{formatCurrency(line.lineDiscount)}
             </span>
           )}

@@ -68,7 +68,7 @@ function Stat({ label, value, hint }: { label: string; value: React.ReactNode; h
     <div className="rounded-card border border-border bg-surface p-3">
       <div className="text-xs text-ink-muted">{label}</div>
       <div className="mt-0.5 text-lg font-semibold text-ink">{value}</div>
-      {hint && <div className="text-[11px] text-ink-muted">{hint}</div>}
+      {hint && <div className="text-[0.6875rem] text-ink-muted">{hint}</div>}
     </div>
   );
 }

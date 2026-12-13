@@ -34,7 +34,7 @@ The core base URL is `http://<server-host>:<PORT>/api`. Express binds `0.0.0.0`;
 | `X-Request-Id` | Optional correlation ID; trimmed/reused or generated, then echoed in response. |
 | `X-PC-Identifier` / `X-PC-Id` | Optional error/bug context. Login's PC identity is a **body** field. |
 
-Login with `POST /api/auth/login`. It returns `data.token` and `data.user`, whose fields are `id`, `username`, `role`, `roleId`, `employeeId`, and `permissions`. JWT payload contains `sub` and `username`; expiry is `JWT_EXPIRES_IN`, default **8 hours**. The database stores a SHA-256 token hash. Every authenticated request verifies JWT signature/expiry, checks that its matching session has no `logout_at`, reloads the active user and effective permissions, and best-effort updates session activity.
+Login with `POST /api/auth/login`. It returns `data.token` and `data.user`, whose fields are `id`, `username`, `role`, `roleId`, `employeeId`, `permissions`, and `preferences` (`{ fontSize }`). JWT payload contains `sub` and `username`; expiry is `JWT_EXPIRES_IN`, default **8 hours**. The database stores a SHA-256 token hash. Every authenticated request verifies JWT signature/expiry, checks that its matching session has no `logout_at`, reloads the active user and effective permissions, and best-effort updates session activity.
 
 `POST /api/auth/refresh` requires a still-valid JWT and active session. It replaces the hash in that session and returns a token and current user. There is no separate refresh token. `POST /api/auth/logout` closes the current session. Logging in again on the same PC identifier closes earlier sessions for that user/PC; sessions on other PCs remain open. Login/logout also perform best-effort employee attendance check-in/check-out. Last-session checks prevent ordinary multi-PC logout from prematurely checking out the employee.
 
@@ -243,6 +243,7 @@ Request tables are derived from the actual validation schemas. For handlers with
 | POST | [/api/auth/logout](#endpoint-post-api-auth-logout) | Authenticated; see detail | Revoke the current session and perform last-session attendance checkout. |
 | POST | [/api/auth/refresh](#endpoint-post-api-auth-refresh) | Authenticated; see detail | Rotate the current session token. |
 | GET | [/api/auth/me](#endpoint-get-api-auth-me) | Authenticated; see detail | Read the authenticated user and effective permissions. |
+| PUT | /api/auth/me/preferences | Authenticated | Save the caller's own preferences. Body `{ "fontSize": "very_small" \| "small" \| "regular" \| "large" \| "very_large" }`; other fields are refused (400). Returns `{ preferences }`. Affects only the caller. |
 
 <a id="endpoint-post-api-auth-login"></a>
 

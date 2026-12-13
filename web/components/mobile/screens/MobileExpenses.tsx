@@ -15,9 +15,9 @@ function aed(n: unknown) {
 function SummaryCard({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <MobileCard className="min-h-[100px] p-4 font-m-inter">
-      <p className="text-[12px] uppercase leading-4 tracking-[0.6px] text-ink-muted">{label}</p>
-      <p className="mt-1 truncate text-[20px] font-semibold leading-7 text-ink">{value}</p>
-      {hint && <p className="mt-0.5 text-[12px] leading-4 text-ink-muted">{hint}</p>}
+      <p className="text-[0.75rem] uppercase leading-4 tracking-[0.6px] text-ink-muted">{label}</p>
+      <p className="mt-1 truncate text-[1.25rem] font-semibold leading-7 text-ink">{value}</p>
+      {hint && <p className="mt-0.5 text-[0.75rem] leading-4 text-ink-muted">{hint}</p>}
     </MobileCard>
   );
 }
@@ -26,7 +26,7 @@ function DuePill({ days }: { days: number | null | undefined }) {
   if (typeof days !== 'number') return null;
   if (days < 0) {
     return (
-      <span className="mt-1 inline-flex h-5 w-fit items-center gap-1.5 rounded-full bg-error-light px-2 text-[11px] font-medium text-error">
+      <span className="mt-1 inline-flex h-5 w-fit items-center gap-1.5 rounded-full bg-error-light px-2 text-[0.6875rem] font-medium text-error">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/mobile/overdue.svg" alt="" aria-hidden className="h-3 w-3" />
         Overdue
@@ -35,7 +35,7 @@ function DuePill({ days }: { days: number | null | undefined }) {
   }
   if (days === 0) {
     return (
-      <span className="mt-1 inline-flex h-5 w-fit items-center rounded-full bg-warning-light px-2 text-[11px] font-medium text-warning">
+      <span className="mt-1 inline-flex h-5 w-fit items-center rounded-full bg-warning-light px-2 text-[0.6875rem] font-medium text-warning">
         Due today
       </span>
     );
@@ -116,16 +116,16 @@ export default function MobileExpenses() {
                 className={cn(GRID, 'min-h-[85px] border-t border-border py-3', i % 2 === 1 && 'bg-bg/40')}
               >
                 <span role="cell" className="flex min-w-0 items-center gap-2">
-                  <span aria-hidden className="text-[16px] leading-4">
+                  <span aria-hidden className="text-[1rem] leading-4">
                     {b.categoryIcon || '📄'}
                   </span>
-                  <span className="line-clamp-2 break-words text-[14px] font-medium text-ink">{b.name}</span>
+                  <span className="line-clamp-2 break-words text-[0.875rem] font-medium text-ink">{b.name}</span>
                 </span>
-                <span role="cell" className="text-right text-[14px] text-ink">
-                  {b.isVariableAmount ? <span className="text-[12px] text-ink-muted">Variable</span> : aed(b.amount)}
+                <span role="cell" className="text-right text-[0.875rem] text-ink">
+                  {b.isVariableAmount ? <span className="text-[0.75rem] text-ink-muted">Variable</span> : aed(b.amount)}
                 </span>
                 <span role="cell" className="flex min-w-0 flex-col">
-                  <span className="text-[14px] text-ink">{b.nextDueDate || '—'}</span>
+                  <span className="text-[0.875rem] text-ink">{b.nextDueDate || '—'}</span>
                   <DuePill days={b.daysUntilDue} />
                 </span>
               </div>

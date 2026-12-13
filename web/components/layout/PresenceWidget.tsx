@@ -111,7 +111,7 @@ export default function PresenceWidget() {
                         {displayName(u)}
                         {/* Next to the name: the PC line below is cut off when long. */}
                         {(u.sessionCount || 1) > 1 && (
-                          <span className="ml-1.5 text-[11px] font-normal text-ink-muted">
+                          <span className="ml-1.5 text-[0.6875rem] font-normal text-ink-muted">
                             · {u.sessionCount} devices
                           </span>
                         )}
@@ -123,7 +123,7 @@ export default function PresenceWidget() {
                     </div>
                     <span
                       className={cn(
-                        'text-[11px]',
+                        'text-[0.6875rem]',
                         u.status === 'idle' ? 'text-warning' : 'text-success',
                       )}
                     >

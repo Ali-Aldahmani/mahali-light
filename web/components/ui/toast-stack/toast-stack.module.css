@@ -113,7 +113,7 @@
 
 .title {
   display: grid;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 20px;
   color: theme('colors.ink.DEFAULT');
@@ -126,7 +126,7 @@
 }
 
 .description {
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 18px;
   color: theme('colors.ink.muted');
   overflow-wrap: anywhere;
@@ -160,7 +160,7 @@
   border-radius: 8px;
   background: theme('colors.surface');
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: theme('colors.accent.DEFAULT');
   white-space: nowrap;

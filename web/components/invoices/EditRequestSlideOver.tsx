@@ -189,7 +189,7 @@ function NumField({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-[11px] text-ink-muted">{label}</label>
+      <label className="text-[0.6875rem] text-ink-muted">{label}</label>
       <input
         type="number"
         min={0}

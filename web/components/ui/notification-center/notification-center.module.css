@@ -41,7 +41,7 @@
   background: theme('colors.error.DEFAULT');
   box-shadow: 0 0 0 2px theme('colors.surface');
   color: #fff;
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 700;
   line-height: 1;
 }
@@ -128,7 +128,7 @@
 
 .heading h2 {
   margin: 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: theme('colors.ink.DEFAULT');
 }
@@ -142,13 +142,13 @@
   border-radius: 9999px;
   background: theme('colors.accent.light');
   color: theme('colors.accent.DEFAULT');
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
 }
 
 .header p {
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: theme('colors.ink.muted');
 }
 
@@ -198,7 +198,7 @@
   border-radius: 9999px;
   background: transparent;
   color: theme('colors.ink.muted');
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   cursor: pointer;
 }
@@ -224,7 +224,7 @@
   border-radius: 8px;
   background: transparent;
   color: theme('colors.accent.DEFAULT');
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   cursor: pointer;
 }
@@ -314,7 +314,7 @@
 
 .itemTitle strong {
   overflow: hidden;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: theme('colors.ink.DEFAULT');
   text-overflow: ellipsis;
@@ -334,7 +334,7 @@
 .itemPreview {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: theme('colors.ink.muted');
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
@@ -345,7 +345,7 @@
 .time {
   flex: none;
   padding-top: 1px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: theme('colors.ink.muted');
   white-space: nowrap;
 }
@@ -355,7 +355,7 @@
 .details p {
   margin: 0;
   padding: 0 16px 0 62px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.45;
   color: theme('colors.ink.DEFAULT');
 }
@@ -377,7 +377,7 @@
   border-radius: 8px;
   background: theme('colors.surface');
   color: theme('colors.ink.DEFAULT');
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   cursor: pointer;
 }
@@ -418,9 +418,9 @@
 
 .empty svg { margin-bottom: 4px; color: theme('colors.success.DEFAULT'); }
 
-.empty strong { font-size: 14px; color: theme('colors.ink.DEFAULT'); }
+.empty strong { font-size: 0.875rem; color: theme('colors.ink.DEFAULT'); }
 
-.empty p { margin: 0; font-size: 12px; }
+.empty p { margin: 0; font-size: 0.75rem; }
 
 .empty button {
   margin-top: 8px;
@@ -429,7 +429,7 @@
   border-radius: 8px;
   background: theme('colors.accent.light');
   color: theme('colors.accent.DEFAULT');
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   cursor: pointer;
 }
@@ -446,7 +446,7 @@
   border-radius: 8px;
   background: transparent;
   color: theme('colors.accent.DEFAULT');
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   cursor: pointer;
 }
@@ -464,7 +464,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 10px 16px;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: theme('colors.ink.muted');
 }
 
@@ -476,7 +476,7 @@
   border-radius: 8px;
   background: transparent;
   color: theme('colors.ink.DEFAULT');
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   cursor: pointer;
 }

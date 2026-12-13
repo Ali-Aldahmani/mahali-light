@@ -1,3 +1,4 @@
+import type { FontSize } from '@/lib/preferences/fontSize';
 export type RoleName = 'Admin' | 'Manager' | 'Cashier' | 'Employee' | string;
 
 export interface Permission {
@@ -14,6 +15,8 @@ export interface User {
   permissions: string[];
   is_active?: boolean;
   avatar_url?: string | null;
+  /** This user's own settings (profile menu > Settings). */
+  preferences?: { fontSize?: FontSize };
 }
 
 export interface AuthState {

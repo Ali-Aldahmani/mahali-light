@@ -496,7 +496,7 @@ function StepIndicator({ step }: { step: number }) {
         return (
           <div key={label} className="flex items-center gap-2 text-xs">
             <div
-              className={`flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-semibold ${
+              className={`flex h-7 w-7 items-center justify-center rounded-full text-[0.6875rem] font-semibold ${
                 active
                   ? 'bg-accent text-white'
                   : done

@@ -35,24 +35,24 @@ function KpiCard({
   return (
     <MobileCard className="flex min-h-[130px] flex-col p-4 font-m-inter">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[12px] uppercase leading-4 tracking-[0.3px] text-ink-muted">{label}</p>
+        <p className="text-[0.75rem] uppercase leading-4 tracking-[0.3px] text-ink-muted">{label}</p>
         <span className="flex h-9 w-9 shrink-0 items-center justify-center -mr-1 -mt-1">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={icon} alt="" aria-hidden className="h-4 w-4" />
         </span>
       </div>
-      <p className="-mt-2 flex items-center gap-1 text-[24px] font-semibold leading-8 text-ink">
+      <p className="-mt-2 flex items-center gap-1 text-[1.5rem] font-semibold leading-8 text-ink">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/mobile/dirham.svg" alt="AED" className="h-[17px] w-[17px]" />
         <span className="truncate">{formatAmount(value)}</span>
       </p>
-      {hint && <p className="text-[12px] leading-4 text-ink-muted">{hint}</p>}
+      {hint && <p className="text-[0.75rem] leading-4 text-ink-muted">{hint}</p>}
       {trend !== null && (
         <span
           className={
             trend >= 0
-              ? 'mt-2 inline-flex h-5 w-fit items-center gap-1 rounded-full bg-success-light px-2 text-[12px] font-medium text-success'
-              : 'mt-2 inline-flex h-5 w-fit items-center gap-1 rounded-full bg-error-light px-2 text-[12px] font-medium text-error'
+              ? 'mt-2 inline-flex h-5 w-fit items-center gap-1 rounded-full bg-success-light px-2 text-[0.75rem] font-medium text-success'
+              : 'mt-2 inline-flex h-5 w-fit items-center gap-1 rounded-full bg-error-light px-2 text-[0.75rem] font-medium text-error'
           }
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -71,7 +71,7 @@ function DrawerPill() {
   return (
     <span
       aria-label={`Cash drawer ${closed ? 'closed' : 'open'}: ${formatAed(data.currentBalance)}`}
-      className="inline-flex h-[30px] shrink-0 items-center gap-2 rounded-full border border-success/30 bg-success/15 px-3 font-m-inter text-[12px] font-medium text-success"
+      className="inline-flex h-[30px] shrink-0 items-center gap-2 rounded-full border border-success/30 bg-success/15 px-3 font-m-inter text-[0.75rem] font-medium text-success"
     >
       {closed && (
         // eslint-disable-next-line @next/next/no-img-element
@@ -105,7 +105,7 @@ export default function MobileDashboard() {
   return (
     <div className="space-y-5">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="min-w-0 truncate font-m-inter text-[24px] font-semibold leading-8 tracking-[-0.6px] text-ink">
+        <h1 className="min-w-0 truncate font-m-inter text-[1.5rem] font-semibold leading-8 tracking-[-0.6px] text-ink">
           Welcome back, {user?.username || 'there'}
         </h1>
         {canDrawer && <DrawerPill />}
@@ -158,13 +158,13 @@ export default function MobileDashboard() {
 
       <MobileCard className="px-2 pb-3 pt-4">
         <div className="mb-3 flex items-center justify-between px-3">
-          <h2 className="font-m-inter text-[14px] font-semibold text-ink">
+          <h2 className="font-m-inter text-[0.875rem] font-semibold text-ink">
             {canViewCost ? 'Most profitable' : 'Top products'}
           </h2>
           {canTop && (
             <Link
               href="/m/top-products"
-              className="-my-3 -mr-3 flex min-h-[44px] items-center px-3 font-m-inter text-[12px] text-m-accent active:opacity-60"
+              className="-my-3 -mr-3 flex min-h-[44px] items-center px-3 font-m-inter text-[0.75rem] text-m-accent active:opacity-60"
             >
               View all
             </Link>

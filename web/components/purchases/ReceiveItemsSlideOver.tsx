@@ -141,7 +141,7 @@ export default function ReceiveItemsSlideOver({
                 onChange={(e) => { setArrivedAt(e.target.value); setArrivalChanged(true); }}
                 className="h-9 w-full rounded-input border border-border bg-surface px-2 text-sm focus:border-accent focus:outline-none"
               />
-              <span className="mt-1 block text-[11px] text-ink-muted">Change it if the goods came earlier than now.</span>
+              <span className="mt-1 block text-[0.6875rem] text-ink-muted">Change it if the goods came earlier than now.</span>
             </label>
             <label className="block text-sm">
               <span className="mb-1 block text-xs font-medium text-ink-muted">Delivery note number</span>

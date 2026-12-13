@@ -64,7 +64,7 @@ function SummaryCard({ id, name }: { id: string; name: string }) {
         <div className="flex items-center gap-3">
           <Avatar name={name} size="md" />
           <div className="min-w-0">
-            <div className="truncate text-[15px] font-semibold text-ink">{name}</div>
+            <div className="truncate text-[0.9375rem] font-semibold text-ink">{name}</div>
             <div className="text-xs text-error">Couldn&apos;t load customer details.</div>
           </div>
         </div>

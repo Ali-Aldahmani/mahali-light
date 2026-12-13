@@ -82,7 +82,7 @@ export default function CostBatchesTable({ variantId, unitLabel = '' }: { varian
         </tbody>
       </table>
       {withCost && (
-        <p className="mt-2 text-[11px] text-ink-muted">
+        <p className="mt-2 text-[0.6875rem] text-ink-muted">
           Batch costs are what each group was bought at. Stock value and cost of sales in the books use the latest purchase cost.
         </p>
       )}

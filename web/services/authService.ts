@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from './http';
+import { apiGet, apiPost, apiPut } from './http';
 import { PC_IDENTIFIER } from '@/lib/config';
 import { useAuthStore } from '@/store/authStore';
 import { toast } from '@/store/toastStore';
@@ -111,4 +111,12 @@ export async function getMe() {
   const data = await apiGet('/auth/me');
   if (data?.user) useAuthStore.getState().setUser(data.user);
   return data?.user;
+}
+
+/** Saves the signed-in user's own font size; the page follows at once. */
+export async function saveMyPreferences(prefs: { fontSize: import('@/lib/preferences/fontSize').FontSize }) {
+  const data = await apiPut('/auth/me/preferences', prefs);
+  const { user } = useAuthStore.getState();
+  if (user && data?.preferences) useAuthStore.getState().setUser({ ...user, preferences: data.preferences });
+  return data?.preferences;
 }

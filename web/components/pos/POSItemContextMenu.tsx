@@ -81,7 +81,7 @@ export default function POSItemContextMenu({
       <div className="px-3 py-1.5 border-b border-border">
         <div className="text-xs font-semibold text-ink truncate">{variant.productName}</div>
         {variant.sku && (
-          <div className="text-[11px] text-ink-muted font-mono truncate">{variant.sku}</div>
+          <div className="text-[0.6875rem] text-ink-muted font-mono truncate">{variant.sku}</div>
         )}
       </div>
       <div className="py-1">

@@ -8,7 +8,7 @@
 }
 
 .label {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   color: theme('colors.ink.DEFAULT');
 }
@@ -32,7 +32,7 @@
   background: theme('colors.surface');
   color: theme('colors.ink.muted');
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   text-align: left;
   cursor: pointer;
   outline: none;
@@ -129,7 +129,7 @@
   border-radius: 8px;
   background: transparent;
   color: theme('colors.ink.muted');
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   cursor: pointer;
 }
@@ -144,7 +144,7 @@
 .status {
   display: inline-grid;
   overflow: hidden;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: theme('colors.ink.muted');
   text-align: right;
 }
@@ -152,7 +152,7 @@
 .status > * { grid-area: 1 / 1; white-space: nowrap; }
 
 .description {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: theme('colors.ink.muted');
 }
 

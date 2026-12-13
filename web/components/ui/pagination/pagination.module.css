@@ -22,7 +22,7 @@
   background: transparent;
   color: theme('colors.ink.muted');
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   cursor: pointer;

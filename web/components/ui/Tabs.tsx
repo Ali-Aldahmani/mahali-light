@@ -30,7 +30,7 @@ export default function Tabs({
               {tab.count !== undefined && tab.count !== null && (
                 <span
                   className={cn(
-                    'ml-1 inline-flex items-center justify-center min-w-5 h-5 px-1.5 text-[11px] rounded-full',
+                    'ml-1 inline-flex items-center justify-center min-w-5 h-5 px-1.5 text-[0.6875rem] rounded-full',
                     active ? 'bg-accent-light text-accent' : 'bg-surface-2 text-ink-muted',
                   )}
                 >

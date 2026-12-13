@@ -524,7 +524,7 @@ function ProductWarrantyStats({ productId }: { productId: number }) {
       </div>
       {stats.mostRecentReason && (
         <div className="mt-3 text-xs text-ink-muted">
-          <div className="uppercase tracking-wider text-[10px] mb-0.5">
+          <div className="uppercase tracking-wider text-[0.625rem] mb-0.5">
             Last reported issue
           </div>
           <div className={`line-clamp-2 ${claimRateTone}`}>{stats.mostRecentReason}</div>
@@ -553,7 +553,7 @@ function WarrantyStat({
           : 'text-ink';
   return (
     <div className="rounded-input border border-border bg-surface-2 p-3">
-      <div className="text-[11px] uppercase tracking-wider text-ink-muted">{label}</div>
+      <div className="text-[0.6875rem] uppercase tracking-wider text-ink-muted">{label}</div>
       <div className={`text-lg font-semibold ${toneClass}`}>{value || 0}</div>
     </div>
   );
@@ -944,7 +944,7 @@ function HistoryTab({ loading, entries }: { loading: boolean; entries: any[] }) 
                       {e.oldValue && (
                         <div>
                           <p className="font-semibold text-ink-muted mb-1">Before</p>
-                          <pre className="rounded-md bg-surface-2 p-2 overflow-x-auto text-[11px]">
+                          <pre className="rounded-md bg-surface-2 p-2 overflow-x-auto text-[0.6875rem]">
                             {JSON.stringify(e.oldValue, null, 2)}
                           </pre>
                         </div>
@@ -952,7 +952,7 @@ function HistoryTab({ loading, entries }: { loading: boolean; entries: any[] }) 
                       {e.newValue && (
                         <div>
                           <p className="font-semibold text-ink-muted mb-1">After</p>
-                          <pre className="rounded-md bg-surface-2 p-2 overflow-x-auto text-[11px]">
+                          <pre className="rounded-md bg-surface-2 p-2 overflow-x-auto text-[0.6875rem]">
                             {JSON.stringify(e.newValue, null, 2)}
                           </pre>
                         </div>

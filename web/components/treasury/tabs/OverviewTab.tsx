@@ -141,7 +141,7 @@ export default function OverviewTab({ onJumpTab }: OverviewTabProps) {
               <div className="text-lg font-semibold text-success mt-0.5">
                 +{formatCurrency(summary.today.moneyIn)}
               </div>
-              <div className="text-[11px] text-success/80 mt-1">
+              <div className="text-[0.6875rem] text-success/80 mt-1">
                 {summary.today.inCount} transaction{summary.today.inCount === 1 ? '' : 's'}
               </div>
             </div>
@@ -150,7 +150,7 @@ export default function OverviewTab({ onJumpTab }: OverviewTabProps) {
               <div className="text-lg font-semibold text-error mt-0.5">
                 −{formatCurrency(summary.today.moneyOut)}
               </div>
-              <div className="text-[11px] text-error/80 mt-1">
+              <div className="text-[0.6875rem] text-error/80 mt-1">
                 {summary.today.outCount} transaction{summary.today.outCount === 1 ? '' : 's'}
               </div>
             </div>

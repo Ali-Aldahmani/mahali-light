@@ -9,9 +9,9 @@
   isolation: isolate;
 }
 
-.group.sm { --overlap: 8px; --size: 32px; font-size: 12px; }
-.group.md { --overlap: 10px; --size: 40px; font-size: 13px; }
-.group.lg { --overlap: 12px; --size: 48px; font-size: 15px; }
+.group.sm { --overlap: 8px; --size: 32px; font-size: 0.75rem; }
+.group.md { --overlap: 10px; --size: 40px; font-size: 0.8125rem; }
+.group.lg { --overlap: 12px; --size: 48px; font-size: 0.9375rem; }
 
 /* Each slot opens and closes its width (animated), so neighbours slide. */
 .slot {
@@ -43,7 +43,7 @@
   border-radius: 6px;
   background: theme('colors.ink.DEFAULT');
   color: #fff;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;

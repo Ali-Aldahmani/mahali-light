@@ -59,10 +59,10 @@ export default function VariantSubTable({
   return (
     <div className="overflow-x-auto bg-surface-2/60 px-4 py-3 sm:px-8 border-y border-border/50">
       <div className="mb-2 flex items-center justify-between text-xs text-ink-muted">
-        <span className="font-semibold uppercase tracking-wider text-[11px] text-ink">
+        <span className="font-semibold uppercase tracking-wider text-[0.6875rem] text-ink">
           Variants ({variants.length})
         </span>
-        <span className="text-[11px]">
+        <span className="text-[0.6875rem]">
           Sold by: <strong className="text-ink">{product.soldBy || 'piece'}</strong> · Unit:{' '}
           <strong className="text-ink">{product.unitLabel || 'pcs'}</strong>
         </span>
@@ -131,7 +131,7 @@ export default function VariantSubTable({
                           {v.attributes.map((a: any, i: number) => (
                             <span
                               key={i}
-                              className="inline-flex items-center rounded bg-surface px-1.5 py-0.5 text-[11px] font-medium text-ink border border-border/60"
+                              className="inline-flex items-center rounded bg-surface px-1.5 py-0.5 text-[0.6875rem] font-medium text-ink border border-border/60"
                             >
                               {a.attributeName ? `${a.attributeName}: ` : ''}
                               {highlightText(a.value, searchQuery)}
@@ -143,7 +143,7 @@ export default function VariantSubTable({
                         <span className="text-ink font-medium">Standard</span>
                       )}
                       {matched && (
-                        <span className="ml-1.5 inline-block text-[10px] font-semibold text-accent uppercase tracking-wide">
+                        <span className="ml-1.5 inline-block text-[0.625rem] font-semibold text-accent uppercase tracking-wide">
                           Search Match
                         </span>
                       )}
@@ -152,12 +152,12 @@ export default function VariantSubTable({
                 </td>
 
                 {/* SKU */}
-                <td className="py-2.5 px-2 align-middle font-mono text-[11px]">
+                <td className="py-2.5 px-2 align-middle font-mono text-[0.6875rem]">
                   {highlightText(v.sku, searchQuery)}
                 </td>
 
                 {/* Barcodes */}
-                <td className="py-2.5 px-2 align-middle font-mono text-[11px] text-ink-muted">
+                <td className="py-2.5 px-2 align-middle font-mono text-[0.6875rem] text-ink-muted">
                   <div className="space-y-0.5">
                     {v.barcode && (
                       <div className="flex items-center gap-1" title="Primary Barcode">
@@ -166,12 +166,12 @@ export default function VariantSubTable({
                       </div>
                     )}
                     {v.internalBarcode && v.internalBarcode !== v.barcode && (
-                      <div className="text-[10px] opacity-80" title="Internal Barcode">
+                      <div className="text-[0.625rem] opacity-80" title="Internal Barcode">
                         int: {highlightText(v.internalBarcode, searchQuery)}
                       </div>
                     )}
                     {v.supplierBarcode && (
-                      <div className="text-[10px] opacity-80" title="Supplier Barcode">
+                      <div className="text-[0.625rem] opacity-80" title="Supplier Barcode">
                         sup: {highlightText(v.supplierBarcode, searchQuery)}
                       </div>
                     )}
@@ -182,7 +182,7 @@ export default function VariantSubTable({
                 {/* Selling Price */}
                 <td className="py-2.5 px-2 align-middle text-right font-medium text-ink">
                   {Number(v.sellingPrice || 0).toFixed(2)}{' '}
-                  <span className="text-[10px] text-ink-muted font-normal">AED</span>
+                  <span className="text-[0.625rem] text-ink-muted font-normal">AED</span>
                 </td>
 
                 {/* Cost Price (guarded by permission) */}
@@ -191,7 +191,7 @@ export default function VariantSubTable({
                     {v.costPrice !== undefined ? (
                       <>
                         {Number(v.costPrice).toFixed(2)}{' '}
-                        <span className="text-[10px] font-normal">AED</span>
+                        <span className="text-[0.625rem] font-normal">AED</span>
                       </>
                     ) : (
                       '—'
@@ -209,7 +209,7 @@ export default function VariantSubTable({
                     />
                     {Number(v.quarantineQty || 0) > 0 && (
                       <span
-                        className="text-[10px] text-warning"
+                        className="text-[0.625rem] text-warning"
                         title="Quarantined units cannot be sold until released"
                       >
                         ({v.quarantineQty} quarantined)

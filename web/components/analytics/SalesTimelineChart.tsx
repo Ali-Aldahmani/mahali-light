@@ -90,7 +90,7 @@ export default function SalesTimelineChart({
   return (
     <div className="rounded-[20px] border border-border bg-surface p-5 shadow-card">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-[15px] font-semibold tracking-tight text-ink">{title}</h3>
+        <h3 className="text-[0.9375rem] font-semibold tracking-tight text-ink">{title}</h3>
         {ranges && ranges.length > 1 && onRangeChange && (
           <RangeSwitch options={ranges} value={range} onChange={onRangeChange} />
         )}
@@ -98,7 +98,7 @@ export default function SalesTimelineChart({
 
       <div className="mt-4">
         <p className="text-xs text-ink-muted">{totalLabel}</p>
-        <p className="mt-0.5 text-[28px] font-semibold leading-tight tracking-tight text-ink tabular-nums sm:text-[32px]">
+        <p className="mt-0.5 text-[1.75rem] font-semibold leading-tight tracking-tight text-ink tabular-nums sm:text-[2rem]">
           {formatCurrency(headline)}
         </p>
         {growth !== null && (

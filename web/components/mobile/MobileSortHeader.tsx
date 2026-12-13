@@ -46,7 +46,7 @@ export default function MobileSortHeader<K extends string>({
         type="button"
         onClick={() => onSort(sortKey)}
         className={cn(
-          'inline-flex min-h-[40px] items-center gap-1 font-m-inter text-[12px] font-semibold tracking-[0.3px] active:opacity-60',
+          'inline-flex min-h-[40px] items-center gap-1 font-m-inter text-[0.75rem] font-semibold tracking-[0.3px] active:opacity-60',
           active ? 'text-ink' : 'text-ink-muted',
         )}
       >

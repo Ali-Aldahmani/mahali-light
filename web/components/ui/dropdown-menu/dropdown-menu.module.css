@@ -14,7 +14,7 @@
   background: theme('colors.surface');
   color: theme('colors.ink.DEFAULT');
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
@@ -145,7 +145,7 @@
   padding: 0 10px;
   border-radius: 6px;
   color: theme('colors.ink.DEFAULT');
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   cursor: pointer;
   outline: none;
   user-select: none;

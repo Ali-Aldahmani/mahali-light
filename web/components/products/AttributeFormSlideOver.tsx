@@ -168,7 +168,7 @@ export default function AttributeFormSlideOver({
                           type="button"
                           onClick={() => move(i, -1)}
                           disabled={i === 0}
-                          className="text-ink-muted hover:text-ink disabled:opacity-30 text-[10px]"
+                          className="text-ink-muted hover:text-ink disabled:opacity-30 text-[0.625rem]"
                           title="Move up"
                         >
                           ▲
@@ -177,7 +177,7 @@ export default function AttributeFormSlideOver({
                           type="button"
                           onClick={() => move(i, +1)}
                           disabled={i === form.values.length - 1}
-                          className="text-ink-muted hover:text-ink disabled:opacity-30 text-[10px]"
+                          className="text-ink-muted hover:text-ink disabled:opacity-30 text-[0.625rem]"
                           title="Move down"
                         >
                           ▼

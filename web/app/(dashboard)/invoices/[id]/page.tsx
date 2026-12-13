@@ -159,7 +159,7 @@ function InvoiceDetailPageContent() {
             {' · '}
             {formatDateTime(inv.createdAt)}
             {inv.pcIdentifier && (
-              <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded-full bg-surface-2 text-ink-muted text-[10px]">
+              <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded-full bg-surface-2 text-ink-muted text-[0.625rem]">
                 {inv.pcIdentifier}
               </span>
             )}
@@ -290,7 +290,7 @@ function ItemsSection({ items, canSeeCost }: { items: any[]; canSeeCost: boolean
                 .join(' · ')}
             </div>
           )}
-          <div className="text-[11px] text-ink-muted">{r.sku || '—'}</div>
+          <div className="text-[0.6875rem] text-ink-muted">{r.sku || '—'}</div>
         </div>
       ),
     },

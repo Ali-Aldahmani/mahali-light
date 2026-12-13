@@ -90,7 +90,7 @@ function Row({
     <li className={cn('flex items-center gap-3 px-4 py-3', dim && 'opacity-70')}>
       <span
         className={cn(
-          'h-6 w-6 shrink-0 rounded-full text-[11px] font-semibold flex items-center justify-center',
+          'h-6 w-6 shrink-0 rounded-full text-[0.6875rem] font-semibold flex items-center justify-center',
           rank === 1 && !dim ? 'bg-accent text-white' : 'bg-surface-2 text-ink-muted',
         )}
       >
@@ -192,7 +192,7 @@ export default function SupplierRankings({
               <Empty>No orders due for delivery in this period.</Empty>
             )}
             {data?.delivery?.some((r: any) => r.tier === 'insufficient') && (
-              <p className="px-4 pb-3 text-[11px] text-ink-muted">
+              <p className="px-4 pb-3 text-[0.6875rem] text-ink-muted">
                 Rated after {t?.minDeliveries ?? 3} deliveries. Orders without an expected date use the
                 supplier’s default lead time.
               </p>
@@ -231,7 +231,7 @@ export default function SupplierRankings({
                   ))}
                 </ul>
                 {data.priceNotComparable?.length > 0 && (
-                  <p className="px-4 pb-3 text-[11px] text-ink-muted">
+                  <p className="px-4 pb-3 text-[0.6875rem] text-ink-muted">
                     No shared items to compare: {data.priceNotComparable.join(', ')}.
                   </p>
                 )}

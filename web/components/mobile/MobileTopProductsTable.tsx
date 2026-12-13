@@ -28,7 +28,7 @@ const GRID = 'grid grid-cols-[36px_minmax(0,1fr)_52px_92px] items-center gap-x-2
 export default function MobileTopProductsTable({ rows }: { rows: TopProductRow[] }) {
   return (
     <div role="table" aria-label="Top products" className="font-m-inter">
-      <div role="row" className={cn(GRID, 'px-2 pb-2 text-[14px] font-bold text-ink-muted')}>
+      <div role="row" className={cn(GRID, 'px-2 pb-2 text-[0.875rem] font-bold text-ink-muted')}>
         <span role="columnheader">#</span>
         <span role="columnheader">Product</span>
         <span role="columnheader" className="text-center">Units</span>
@@ -44,7 +44,7 @@ export default function MobileTopProductsTable({ rows }: { rows: TopProductRow[]
             <span role="cell">
               <span
                 className={cn(
-                  'inline-flex h-7 w-7 items-center justify-center rounded-full text-[12px] font-semibold',
+                  'inline-flex h-7 w-7 items-center justify-center rounded-full text-[0.75rem] font-semibold',
                   RANK_TONES[r.rank] || 'bg-surface-2 text-ink-muted',
                 )}
               >
@@ -52,24 +52,24 @@ export default function MobileTopProductsTable({ rows }: { rows: TopProductRow[]
               </span>
             </span>
             <span role="cell" className="min-w-0">
-              <span className="line-clamp-2 break-words text-[14px] font-medium text-ink">{r.product_name}</span>
+              <span className="line-clamp-2 break-words text-[0.875rem] font-medium text-ink">{r.product_name}</span>
               {r.sku ? (
-                <span className="block truncate text-[12px] text-ink-muted">SKU {r.sku}</span>
+                <span className="block truncate text-[0.75rem] text-ink-muted">SKU {r.sku}</span>
               ) : (r.variant_count || 0) > 1 ? (
-                <span className="block truncate text-[12px] text-ink-muted">{r.variant_count} variants</span>
+                <span className="block truncate text-[0.75rem] text-ink-muted">{r.variant_count} variants</span>
               ) : null}
             </span>
-            <span role="cell" className="text-center text-[14px] text-ink">
+            <span role="cell" className="text-center text-[0.875rem] text-ink">
               {formatQty(r.units_sold)}
             </span>
             <span role="cell" className="flex flex-col items-center gap-1">
-              <span className="inline-flex min-h-[36px] items-center justify-center rounded-full bg-accent-light px-3 text-center text-[12px] font-semibold leading-tight text-accent">
+              <span className="inline-flex min-h-[36px] items-center justify-center rounded-full bg-accent-light px-3 text-center text-[0.75rem] font-semibold leading-tight text-accent">
                 {formatAed(r.revenue)}
               </span>
               {r.gross_profit !== undefined && (
                 <span
                   className={cn(
-                    'text-center text-[11px] leading-tight',
+                    'text-center text-[0.6875rem] leading-tight',
                     Number(r.gross_profit) < 0 ? 'text-error' : 'text-ink-muted',
                   )}
                 >

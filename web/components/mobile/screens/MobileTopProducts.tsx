@@ -20,7 +20,7 @@ export default function MobileTopProducts() {
 
   return (
     <MobileCard className="px-2 pb-3 pt-4">
-      <h1 className="mb-3 px-3 font-m-inter text-[14px] font-semibold text-ink">
+      <h1 className="mb-3 px-3 font-m-inter text-[0.875rem] font-semibold text-ink">
         {canViewCost ? 'Most profitable products' : 'Top products'}
       </h1>
       {top.error ? (

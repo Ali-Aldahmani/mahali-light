@@ -266,11 +266,11 @@ export default function HeaderCommandPalette() {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="group flex h-9 w-full max-w-md items-center gap-2 rounded-lg border border-border bg-surface pl-3 pr-2 text-sm text-ink-muted transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="group flex h-9 w-full min-w-0 max-w-md items-center gap-2 rounded-lg border border-border bg-surface pl-3 pr-2 text-sm text-ink-muted transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <Search size={16} aria-hidden="true" />
         <span className="flex-1 truncate text-left">Search or run a command…</span>
-        <kbd className="hidden shrink-0 rounded-md border border-border bg-surface px-1.5 py-0.5 font-sans text-[11px] font-medium text-ink-muted sm:inline">
+        <kbd className="hidden shrink-0 rounded-md border border-border bg-surface px-1.5 py-0.5 font-sans text-[0.6875rem] font-medium text-ink-muted sm:inline">
           Ctrl K
         </kbd>
       </button>

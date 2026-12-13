@@ -97,7 +97,7 @@ export default function POItemsTable({
                   {formatQty(r.quantityReceived || 0)}
                   {/* Closed as never delivered (remainder closed on the order). */}
                   {Number(r.quantityCancelled || 0) > 0 && (
-                    <span className="block text-[11px] text-ink-muted">
+                    <span className="block text-[0.6875rem] text-ink-muted">
                       {formatQty(r.quantityCancelled)} cancelled
                     </span>
                   )}

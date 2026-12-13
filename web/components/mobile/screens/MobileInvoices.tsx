@@ -21,7 +21,7 @@ const PAYMENT_TONES: Record<string, { label: string; className: string; dot: str
 function PaymentPill({ status }: { status: string }) {
   const tone = PAYMENT_TONES[status] || { label: status || '—', className: 'bg-surface-2 text-ink-muted', dot: 'bg-ink-muted' };
   return (
-    <span className={cn('inline-flex h-5 items-center gap-1.5 rounded-full px-2 text-[11px] font-medium', tone.className)}>
+    <span className={cn('inline-flex h-5 items-center gap-1.5 rounded-full px-2 text-[0.6875rem] font-medium', tone.className)}>
       <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full', tone.dot)} />
       {tone.label}
     </span>
@@ -71,15 +71,15 @@ export default function MobileInvoices() {
                 key={r.id}
                 className={cn(GRID, 'min-h-[85px] border-t border-border py-3', i % 2 === 1 && 'bg-bg/40')}
               >
-                <span role="cell" className="break-all font-mono text-[14px] text-ink">
+                <span role="cell" className="break-all font-mono text-[0.875rem] text-ink">
                   {r.invoiceNumber}
                 </span>
-                <span role="cell" className="text-right text-[14px] font-medium text-ink">
+                <span role="cell" className="text-right text-[0.875rem] font-medium text-ink">
                   {formatAed(r.total)}
                 </span>
                 <span
                   role="cell"
-                  className={cn('text-right text-[14px]', Number(r.balanceDue) > 0 ? 'font-medium text-accent' : 'text-ink')}
+                  className={cn('text-right text-[0.875rem]', Number(r.balanceDue) > 0 ? 'font-medium text-accent' : 'text-ink')}
                 >
                   {formatAed(r.balanceDue)}
                 </span>
@@ -89,7 +89,7 @@ export default function MobileInvoices() {
               </div>
             ))}
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-3 py-3 text-[14px] text-ink-muted">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-3 py-3 text-[0.875rem] text-ink-muted">
             <span>
               Showing {first}–{last} of {total}
             </span>

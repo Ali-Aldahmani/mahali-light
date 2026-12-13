@@ -42,7 +42,7 @@ export default function CashierQuickActionsDialog({
             >
               <span className="flex w-full items-center justify-between">
                 <Icon className="h-5 w-5 text-accent" />
-                {hint && <kbd className="rounded border border-border px-1.5 text-[10px] text-ink-muted">{hint}</kbd>}
+                {hint && <kbd className="rounded border border-border px-1.5 text-[0.625rem] text-ink-muted">{hint}</kbd>}
               </span>
               <span className="text-sm font-semibold text-ink">{label}</span>
               {description && <span className="text-xs text-ink-muted">{description}</span>}

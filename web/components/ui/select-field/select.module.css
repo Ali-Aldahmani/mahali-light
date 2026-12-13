@@ -9,7 +9,7 @@
 }
 
 .field > label {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   color: theme('colors.ink.DEFAULT');
 }
@@ -35,7 +35,7 @@ button:where(.trigger) {
   background: theme('colors.surface');
   color: theme('colors.ink.DEFAULT');
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   text-align: left;
   cursor: pointer;
   outline: none;
@@ -117,7 +117,7 @@ button:where(.trigger[data-disabled]) {
   padding: 6px 32px 6px 10px;
   border-radius: 6px;
   color: theme('colors.ink.DEFAULT');
-  font-size: 14px;
+  font-size: 0.875rem;
   cursor: pointer;
   outline: none;
   user-select: none;
@@ -143,7 +143,7 @@ button:where(.trigger[data-disabled]) {
 }
 
 .itemHint {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 400;
   color: theme('colors.ink.muted');
 }
@@ -165,7 +165,7 @@ button:where(.trigger[data-disabled]) {
 }
 
 .hint {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: theme('colors.ink.muted');
 }
 

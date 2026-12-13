@@ -139,7 +139,7 @@ function InvoiceEditRequestsPageContent() {
           <div className="text-sm text-ink">
             {r.requestedByUsername || '—'}
           </div>
-          <div className="text-[11px] text-ink-muted">
+          <div className="text-[0.6875rem] text-ink-muted">
             {formatDateTime(r.requestedAt)}
           </div>
         </div>

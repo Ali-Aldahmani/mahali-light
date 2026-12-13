@@ -13,7 +13,7 @@
 .field[data-open] { z-index: 40; }
 
 .label {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   color: theme('colors.ink.DEFAULT');
 }
@@ -89,7 +89,7 @@
   border-radius: inherit;
   background: transparent;
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: theme('colors.ink.DEFAULT');
   white-space: nowrap;
   cursor: pointer;
@@ -124,7 +124,7 @@
 }
 
 .flag {
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1;
 }
 
@@ -167,7 +167,7 @@
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: theme('colors.ink.DEFAULT');
   outline: none;
 }
@@ -233,7 +233,7 @@
 
 .groupLabel {
   padding: 8px 8px 4px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -248,7 +248,7 @@
   min-height: 36px;
   padding: 0 8px;
   border-radius: 7px;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: theme('colors.ink.DEFAULT');
   cursor: pointer;
 }
@@ -262,7 +262,7 @@
 }
 
 .meta {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   color: theme('colors.ink.muted');
 }
@@ -280,7 +280,7 @@
 .empty {
   margin: 0;
   padding: 16px 8px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   text-align: center;
   color: theme('colors.ink.muted');
 }
@@ -299,7 +299,7 @@
 .number {
   padding: 0 32px 0 10px;
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
 }
@@ -348,7 +348,7 @@
 .hint,
 .error {
   display: block;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 18px;
 }
 

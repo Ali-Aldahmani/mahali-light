@@ -44,7 +44,7 @@ export default function ReturnRequestCard({
           </div>
         </div>
         <div className="text-right">
-          <div className="text-[11px] uppercase tracking-wide text-ink-muted">
+          <div className="text-[0.6875rem] uppercase tracking-wide text-ink-muted">
             Total
           </div>
           <div className="text-base font-semibold text-ink">
@@ -56,7 +56,7 @@ export default function ReturnRequestCard({
       {(r.customerName || r.supplierName) && (
         <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-ink-muted">
+            <div className="text-[0.6875rem] uppercase tracking-wide text-ink-muted">
               {r.supplierName ? 'Supplier' : 'Customer'}
             </div>
             <div className="font-medium text-ink">
@@ -67,7 +67,7 @@ export default function ReturnRequestCard({
             )}
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-ink-muted">
+            <div className="text-[0.6875rem] uppercase tracking-wide text-ink-muted">
               Reason
             </div>
             <div className="font-medium capitalize text-ink">

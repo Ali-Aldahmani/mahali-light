@@ -128,7 +128,7 @@ export default function UsersPage() {
           <div>
             <OnlineBadge online={row.isOnline} />
             {row.lastActiveAt && (
-              <p className="text-[11px] text-ink-muted mt-0.5">
+              <p className="text-[0.6875rem] text-ink-muted mt-0.5">
                 {row.isOnline ? 'Active' : 'Last seen'} {timeAgo(row.lastActiveAt, now)}
               </p>
             )}

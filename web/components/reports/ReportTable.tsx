@@ -99,7 +99,7 @@ export default function ReportTable({
               if (report.totals[c.key] == null) return <div key={c.key} />;
               return (
                 <div key={c.key} className={c.align === 'right' ? 'text-right' : 'text-left'}>
-                  <div className="text-[10px] text-ink-muted uppercase">{c.label}</div>
+                  <div className="text-[0.625rem] text-ink-muted uppercase">{c.label}</div>
                   <div className="font-semibold text-ink">
                     {formatCell(report.totals[c.key], c.type)}
                   </div>

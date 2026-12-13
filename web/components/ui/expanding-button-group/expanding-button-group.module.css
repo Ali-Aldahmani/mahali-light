@@ -14,8 +14,8 @@
   vertical-align: middle;
 }
 
-.sm { font-size: 12px; }
-.md { font-size: 13px; }
+.sm { font-size: 0.75rem; }
+.md { font-size: 0.8125rem; }
 
 .item {
   position: relative;

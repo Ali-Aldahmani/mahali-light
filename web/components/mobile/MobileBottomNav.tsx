@@ -75,7 +75,7 @@ function Tab({ item, active }: { item: NavItem; active: boolean }) {
       <img src={active ? item.activeIcon : item.icon} alt="" aria-hidden className="h-6 w-6" />
       <span
         className={cn(
-          'font-m-work text-[12px] leading-none tracking-[0.12px] whitespace-nowrap',
+          'font-m-work text-[0.75rem] leading-none tracking-[0.12px] whitespace-nowrap',
           active ? 'font-semibold text-m-accent' : 'font-normal text-ink-muted',
         )}
       >

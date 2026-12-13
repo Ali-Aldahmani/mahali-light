@@ -127,7 +127,7 @@ export default function ProductColumnsConfig({
             <button
               type="button"
               onClick={resetToDefault}
-              className="flex items-center gap-1 text-[11px] text-ink-muted hover:text-ink"
+              className="flex items-center gap-1 text-[0.6875rem] text-ink-muted hover:text-ink"
               title="Reset to default columns"
             >
               <RotateCcw size={11} /> Reset

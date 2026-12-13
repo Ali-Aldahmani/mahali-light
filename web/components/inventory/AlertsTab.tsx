@@ -132,7 +132,7 @@ export default function AlertsTab() {
             {formatQty(r.currentStock)} {r.unitLabel || ''}
           </Badge>
           {Number(r.onOrder) > 0 && (
-            <span className="text-[11px] text-ink-muted">+{formatQty(r.onOrder)} on order</span>
+            <span className="text-[0.6875rem] text-ink-muted">+{formatQty(r.onOrder)} on order</span>
           )}
         </div>
       ),

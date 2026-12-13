@@ -3,7 +3,7 @@
 
 .field {
   --nf-h: 40px;
-  --nf-font: 15px;
+  --nf-font: 0.9375rem;
   --nf-w: 160px;
   position: relative;
   display: flex;
@@ -13,8 +13,8 @@
   min-width: 0;
 }
 
-.field[data-size='sm'] { --nf-h: 32px; --nf-font: 14px; --nf-w: 116px; }
-.field[data-size='lg'] { --nf-h: 48px; --nf-font: 18px; --nf-w: 200px; }
+.field[data-size='sm'] { --nf-h: 32px; --nf-font: 0.875rem; --nf-w: 116px; }
+.field[data-size='lg'] { --nf-h: 48px; --nf-font: 1.125rem; --nf-w: 200px; }
 
 .head {
   display: flex;
@@ -60,7 +60,7 @@
 }
 
 .label {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   color: theme('colors.ink.DEFAULT');
   user-select: none;
@@ -69,7 +69,7 @@
 .label[data-scrub] { cursor: ew-resize; }
 
 .limit {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 500;
   color: theme('colors.warning.DEFAULT');
   white-space: nowrap;
@@ -232,7 +232,7 @@
 
 .hint {
   display: block;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: theme('colors.ink.muted');
 }
 

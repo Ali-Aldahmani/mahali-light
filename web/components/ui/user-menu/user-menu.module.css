@@ -42,14 +42,14 @@
 .triggerName {
   max-width: 140px;
   overflow: hidden;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .triggerDetail {
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: theme('colors.ink.muted');
 }
 
@@ -196,7 +196,7 @@
 
 .name {
   overflow: hidden;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 20px;
   color: theme('colors.ink.DEFAULT');
@@ -209,7 +209,7 @@
   padding: 0 6px;
   border-radius: 9999px;
   background: theme('colors.surface-2');
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 500;
   line-height: 18px;
   color: theme('colors.ink.muted');
@@ -217,7 +217,7 @@
 
 .email {
   overflow: hidden;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 16px;
   color: theme('colors.ink.muted');
   text-overflow: ellipsis;
@@ -270,7 +270,7 @@
   border-radius: 8px;
   background: transparent;
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: theme('colors.ink.DEFAULT');
   text-align: left;
 }
@@ -329,7 +329,7 @@
   border-radius: 4px;
   background: theme('colors.surface');
   font-family: inherit;
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 500;
   color: theme('colors.ink.muted');
 }

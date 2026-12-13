@@ -93,7 +93,7 @@ function PeriodsPageInner() {
                   <td className="py-2 px-3 text-sm">
                     <span
                       className={cn(
-                        'rounded-full px-2 py-0.5 text-[10px] uppercase tracking-wide',
+                        'rounded-full px-2 py-0.5 text-[0.625rem] uppercase tracking-wide',
                         TYPE_TONE[p.type],
                       )}
                     >

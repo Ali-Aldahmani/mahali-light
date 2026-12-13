@@ -236,7 +236,7 @@ export default function JournalPage() {
                   <td className="py-2 px-3 text-sm">
                     <div className="line-clamp-1">{r.description}</div>
                     {r.isManual && (
-                      <span className="text-[10px] uppercase tracking-wide text-accent">
+                      <span className="text-[0.625rem] uppercase tracking-wide text-accent">
                         Manual
                       </span>
                     )}

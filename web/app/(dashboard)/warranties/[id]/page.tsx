@@ -310,7 +310,7 @@ function WarrantyDetailPageContent() {
 function Field({ label, value, mono = false }: { label: string; value: React.ReactNode; mono?: boolean }) {
   return (
     <div>
-      <div className="text-[11px] uppercase tracking-wider text-ink-muted">{label}</div>
+      <div className="text-[0.6875rem] uppercase tracking-wider text-ink-muted">{label}</div>
       <div className={`text-ink ${mono ? 'font-mono' : ''}`}>{value}</div>
     </div>
   );

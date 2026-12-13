@@ -322,7 +322,7 @@ function StatCard({
   return (
     <div className="rounded-card border border-border bg-surface p-3 shadow-card flex items-start justify-between gap-2">
       <div className="min-w-0">
-        <div className="text-[11px] text-ink-muted">{label}</div>
+        <div className="text-[0.6875rem] text-ink-muted">{label}</div>
         <div className="text-sm font-semibold text-ink mt-1 truncate" title={String(value)}>
           {value}
         </div>

@@ -673,7 +673,7 @@ function CartPanel({
       <div className="px-4 pt-4 pb-3 border-b border-border space-y-3">
         {showQuickActions && (
           <div className="rounded-card border border-accent/30 bg-accent-light/40 p-2.5 space-y-2">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-accent px-0.5">
+            <div className="text-[0.6875rem] font-semibold uppercase tracking-wide text-accent px-0.5">
               Quick add
             </div>
             <div

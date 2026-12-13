@@ -20,7 +20,7 @@ export default function MobileFlowHeader({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={backSrc} alt="" aria-hidden className="h-6 w-6" />
       </button>
-      <h1 className="min-w-0 truncate font-m-work text-[22px] font-semibold text-ink">{title}</h1>
+      <h1 className="min-w-0 truncate font-m-work text-[1.375rem] font-semibold text-ink">{title}</h1>
     </header>
   );
 }

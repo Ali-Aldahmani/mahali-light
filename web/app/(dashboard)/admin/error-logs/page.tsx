@@ -284,12 +284,12 @@ function ErrorLogsAdminPageInner() {
                       </div>
                       <p className="mb-2 whitespace-pre-wrap break-words text-ink">{r.message}</p>
                       {r.stack_trace ? (
-                        <pre className="max-h-72 overflow-auto rounded-card border border-border bg-surface p-2 font-mono text-[11px] leading-snug text-ink">{r.stack_trace}</pre>
+                        <pre className="max-h-72 overflow-auto rounded-card border border-border bg-surface p-2 font-mono text-[0.6875rem] leading-snug text-ink">{r.stack_trace}</pre>
                       ) : (
                         <p className="text-ink-muted">No stack trace (saved only for errors and critical faults).</p>
                       )}
                       {r.details && (
-                        <pre className="mt-2 max-h-40 overflow-auto rounded-card border border-border bg-surface p-2 font-mono text-[11px] text-ink-muted">{JSON.stringify(r.details, null, 2)}</pre>
+                        <pre className="mt-2 max-h-40 overflow-auto rounded-card border border-border bg-surface p-2 font-mono text-[0.6875rem] text-ink-muted">{JSON.stringify(r.details, null, 2)}</pre>
                       )}
                     </td>
                   </tr>

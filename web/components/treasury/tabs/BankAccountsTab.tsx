@@ -235,7 +235,7 @@ function BankAccountCard({
           {formatCurrency(account.currentBalance || 0)} {account.currency || 'AED'}
         </div>
         {account.lastActivityAt && (
-          <div className="text-[11px] text-ink-muted mt-1">
+          <div className="text-[0.6875rem] text-ink-muted mt-1">
             Last activity {formatDateTime(account.lastActivityAt)}
           </div>
         )}
@@ -639,7 +639,7 @@ function HistorySlideOver({
                   direction={t.direction}
                   amount={t.amount}
                 />
-                <div className="text-[11px] text-ink-muted mt-1">
+                <div className="text-[0.6875rem] text-ink-muted mt-1">
                   Balance {formatCurrency(t.balanceAfter)}
                 </div>
               </div>
