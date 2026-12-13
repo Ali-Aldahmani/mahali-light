@@ -1,0 +1,144 @@
+# Windows desktop app: build the installer EXE on every push, install it on
+# the (throwaway) runner, start the installed app in self-test mode and keep
+# the EXE as a downloadable artifact (Actions -> this run -> Artifacts).
+#
+# This is a TEST build: it is not a release and does not publish updates.
+# Shop releases still come from release.yml on a v*.*.* tag.
+name: Desktop EXE
+
+on:
+  push:
+    branches: [main, 'feat/**']
+    paths-ignore: ['docs/**', '**/*.md']
+  pull_request:
+    branches: [main]
+    paths-ignore: ['docs/**', '**/*.md']
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  exe:
+    name: Build, install and self-test the EXE
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      PG_ZIP_URL: https://get.enterprisedb.com/postgresql/postgresql-16.6-1-windows-x64-binaries.zip
+      PUPPETEER_SKIP_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm --prefix web ci
+
+      # ~300 MB download: cached between runs.
+      - name: Cache PostgreSQL 16 binaries
+        id: pgcache
+        uses: actions/cache@v4
+        with:
+          path: pgzip
+          key: pg-${{ env.PG_ZIP_URL }}
+
+      - name: Download PostgreSQL 16 binaries
+        if: steps.pgcache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          Invoke-WebRequest $env:PG_ZIP_URL -OutFile pg.zip
+          Expand-Archive pg.zip -DestinationPath pgzip
+
+      - name: Desktop unit tests (Windows-only parts)
+        shell: pwsh
+        run: |
+          $env:BYTECRA_TEST_PG_BIN = "$PWD\pgzip\pgsql\bin"
+          npx vitest run tests/unit/electron tests/unit/licensing.test.js tests/unit/licensingTools.test.js tests/unit/tlsCertAndPinning.test.js
+
+      # Without the licensing public key the build cannot accept a license;
+      # fine for a test build (the app still starts and runs).
+      - name: Build installer
+        shell: pwsh
+        env:
+          CSC_LINK: ${{ secrets.WINDOWS_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CSC_KEY_PASSWORD }}
+        run: |
+          $flags = @('--pg-dir', "$PWD\pgzip\pgsql")
+          if (-not (Test-Path server/licensing/public-key.pem)) {
+            Write-Host '::warning::server/licensing/public-key.pem is missing: test build cannot accept a license'
+            $flags += '--allow-unlicensed'
+          }
+          node scripts/build-desktop.js @flags
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem dist-desktop -File | Format-Table Name, Length
+
+      - name: Install silently
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist-desktop -Filter 'BytecraPOS-Setup-*.exe' | Select-Object -First 1
+          $p = Start-Process $setup.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "installer exit code $($p.ExitCode)" }
+          $exe = Get-ChildItem "$env:ProgramFiles\Bytecra POS", "${env:ProgramFiles(x86)}\Bytecra POS" -Filter 'Bytecra POS.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { throw 'Bytecra POS.exe not found after install' }
+          Write-Host "Installed: $($exe.FullName)"
+          echo "APP_EXE=$($exe.FullName)" >> $env:GITHUB_ENV
+
+      # Starts the bundled PostgreSQL + API + web server, loads the POS in the
+      # window, writes a report and quits.
+      - name: Self-test the installed app (server mode)
+        shell: pwsh
+        run: |
+          $data = "$env:RUNNER_TEMP\bytecra-data"
+          $report = "$env:RUNNER_TEMP\smoke.json"
+          $env:BYTECRA_DATA_DIR = $data
+          $env:BYTECRA_SMOKE_MODE = 'server'
+          $env:BYTECRA_SMOKE_REPORT = $report
+          $env:BYTECRA_DISABLE_UPDATES = '1'
+          $p = Start-Process $env:APP_EXE -ArgumentList '--smoke' -PassThru
+          if (-not $p.WaitForExit(300000)) { Stop-Process -Id $p.Id -Force; throw 'self-test timed out after 5 minutes' }
+          if (-not (Test-Path $report)) { throw 'no self-test report written' }
+          Get-Content $report
+          $r = Get-Content $report -Raw | ConvertFrom-Json
+          if (-not $r.ok) { throw "self-test failed at stage '$($r.stage)'" }
+          if ($r.stage -ne 'pos-loaded') { throw "unexpected stage '$($r.stage)'" }
+          if (-not $r.info.hasBridge) { throw 'POS loaded without the desktop bridge' }
+          Write-Host 'Installed app started its server and loaded the POS.'
+
+      - name: Uninstall silently (keeps data)
+        shell: pwsh
+        run: |
+          $un = Get-ChildItem (Split-Path $env:APP_EXE) -Filter 'Uninstall*.exe' | Select-Object -First 1
+          $p = Start-Process $un.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "uninstaller exit code $($p.ExitCode)" }
+          Start-Sleep -Seconds 5
+          if (Test-Path $env:APP_EXE) { throw 'app still present after uninstall' }
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: BytecraPOS-Setup-${{ github.sha }}
+          path: |
+            dist-desktop/BytecraPOS-Setup-*.exe
+            dist-desktop/latest.yml
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Upload self-test report and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-selftest-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/smoke.json
+            ${{ runner.temp }}/bytecra-data/logs/
+          retention-days: 14
+          if-no-files-found: ignore
