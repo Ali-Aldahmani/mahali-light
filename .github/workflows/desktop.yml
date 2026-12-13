@@ -103,15 +103,30 @@ jobs:
           $env:BYTECRA_SMOKE_MODE = 'server'
           $env:BYTECRA_SMOKE_REPORT = $report
           $env:BYTECRA_DISABLE_UPDATES = '1'
-          $p = Start-Process $env:APP_EXE -ArgumentList '--smoke' -PassThru
-          if (-not $p.WaitForExit(300000)) { Stop-Process -Id $p.Id -Force; throw 'self-test timed out after 5 minutes' }
-          if (-not (Test-Path $report)) { throw 'no self-test report written' }
-          Get-Content $report
-          $r = Get-Content $report -Raw | ConvertFrom-Json
-          if (-not $r.ok) { throw "self-test failed at stage '$($r.stage)'" }
-          if ($r.stage -ne 'pos-loaded') { throw "unexpected stage '$($r.stage)'" }
-          if (-not $r.info.hasBridge) { throw 'POS loaded without the desktop bridge' }
-          Write-Host 'Installed app started its server and loaded the POS.'
+          # On failure the reason goes into annotations, shown on the run's
+          # summary page (readable without opening the raw log).
+          function Write-Annotation($title, $text) {
+            $t = ([string]$text) -replace '%', '%25' -replace "`r", '' -replace "`n", '%0A'
+            Write-Host "::error title=$title::$t"
+          }
+          try {
+            $p = Start-Process $env:APP_EXE -ArgumentList '--smoke' -PassThru
+            if (-not $p.WaitForExit(300000)) { Stop-Process -Id $p.Id -Force; throw 'self-test timed out after 5 minutes' }
+            if (-not (Test-Path $report)) { throw 'no self-test report written' }
+            Get-Content $report
+            $r = Get-Content $report -Raw | ConvertFrom-Json
+            if (-not $r.ok) { throw "self-test failed at stage '$($r.stage)'" }
+            if ($r.stage -ne 'pos-loaded') { throw "unexpected stage '$($r.stage)'" }
+            if (-not $r.info.hasBridge) { throw 'POS loaded without the desktop bridge' }
+            Write-Host 'Installed app started its server and loaded the POS.'
+          } catch {
+            Write-Annotation 'Self-test' $_.Exception.Message
+            if (Test-Path $report) { Write-Annotation 'Self-test report' (Get-Content $report -Raw) }
+            Get-ChildItem "$data\logs" -File -ErrorAction SilentlyContinue | ForEach-Object {
+              Write-Annotation "Log $($_.Name)" ((Get-Content $_.FullName -Tail 40) -join "`n")
+            }
+            exit 1
+          }
 
       - name: Uninstall silently (keeps data)
         shell: pwsh
