@@ -24,6 +24,7 @@ const OPEN_TO_ANY_USER = {
   'auth.js POST /refresh': 'own session',
   'auth.js GET /me': 'own profile',
   'auth.js POST /change-password': 'own password, needs the current one',
+  'auth.js PUT /me/preferences': 'own display preferences (writes only req.user.id)',
   // The signed-in user's own notifications (queries filter by req.user.id).
   'notifications.js GET /preferences': 'own preferences',
   'notifications.js PUT /preferences': 'own preferences',
