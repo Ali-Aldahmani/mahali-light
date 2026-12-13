@@ -4,7 +4,7 @@
 
 !macro customInit
   ${IfNot} ${AtLeastWin10}
-    MessageBox MB_OK|MB_ICONSTOP "Bytecra POS requires Windows 10 or later."
+    MessageBox MB_OK|MB_ICONSTOP "Bytecra POS requires Windows 10 or later." /SD IDOK
     Abort
   ${EndIf}
 !macroend
@@ -29,7 +29,9 @@
   ; Updates also run the uninstaller: never touch data then.
   ${IfNot} ${isUpdated}
     SetShellVarContext all
-    MessageBox MB_YESNO|MB_ICONEXCLAMATION|MB_DEFBUTTON2 "Also DELETE this shop's database, backups and license from this PC?$\r$\n$\r$\nChoose No to keep them (recommended). This cannot be undone." IDYES removeData IDNO skipData
+    ; /SD IDNO: a silent uninstall (/S, IT scripts, CI) keeps the data and
+    ; does not wait for a click nobody can make.
+    MessageBox MB_YESNO|MB_ICONEXCLAMATION|MB_DEFBUTTON2 "Also DELETE this shop's database, backups and license from this PC?$\r$\n$\r$\nChoose No to keep them (recommended). This cannot be undone." /SD IDNO IDYES removeData IDNO skipData
     removeData:
       RMDir /r "$APPDATA\BytecraPOS"
     skipData:

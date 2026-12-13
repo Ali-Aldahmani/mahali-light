@@ -131,12 +131,15 @@ jobs:
 
       - name: Uninstall silently (keeps data)
         shell: pwsh
+        timeout-minutes: 5
         run: |
           $un = Get-ChildItem (Split-Path $env:APP_EXE) -Filter 'Uninstall*.exe' | Select-Object -First 1
           $p = Start-Process $un.FullName -ArgumentList '/S' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "uninstaller exit code $($p.ExitCode)" }
           Start-Sleep -Seconds 5
           if (Test-Path $env:APP_EXE) { throw 'app still present after uninstall' }
+          # A silent uninstall must keep the shop's data (installer.nsh /SD IDNO).
+          if (-not (Test-Path "$env:ProgramData\BytecraPOS")) { throw 'silent uninstall removed C:\ProgramData\BytecraPOS' }
 
       - name: Upload installer
         uses: actions/upload-artifact@v4
