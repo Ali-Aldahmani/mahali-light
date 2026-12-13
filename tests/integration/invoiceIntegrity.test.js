@@ -438,7 +438,10 @@ describe.skipIf(!enabled)('invoice integrity on real PostgreSQL', () => {
     }
     expect((await request(app).get('/files/pdfs/invoices/private.pdf')).status).toBe(401);
     expect((await request(app).get(`/files/receipts/bills/${id}/receipt.pdf`)).status).toBe(401);
-    expect((await request(app).get(`/files/products/${id}/123.webp`)).status).toBe(200);
+    const image = await request(app).get(`/files/products/${id}/123.webp`);
+    expect(image.status).toBe(200);
+    // Image URLs change with every upload, so tills keep them a year (docs/CACHING_PLAN.md).
+    expect(image.headers['cache-control']).toBe('public, max-age=31536000, immutable');
     const auth = require('../../server/middleware/auth');
     const token = auth.signToken({ sub: userId });
     await db.query(`INSERT INTO user_sessions (user_id,pc_identifier,token_hash) VALUES ($1,'test',$2)`, [userId, auth.hashToken(token)]);

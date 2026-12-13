@@ -118,6 +118,7 @@ jobs:
             if (-not $r.ok) { throw "self-test failed at stage '$($r.stage)'" }
             if ($r.stage -ne 'pos-loaded') { throw "unexpected stage '$($r.stage)'" }
             if (-not $r.info.hasBridge) { throw 'POS loaded without the desktop bridge' }
+            if (-not $r.info.httpCache.fromCache) { throw 'the app does not cache files from its server (see docs/CACHING_PLAN.md)' }
             Write-Host 'Installed app started its server and loaded the POS.'
           } catch {
             Write-Annotation 'Self-test' $_.Exception.Message

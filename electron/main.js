@@ -351,12 +351,32 @@ function watchServerAddress(win) {
   }, 30000).unref();
 }
 
+// Does Chromium keep files from our server in its disk cache? Its HTTPS
+// certificate is our own CA, accepted by the pin check; a certificate error
+// would disable caching. Loads one of the page's static files twice: the
+// second request may only be answered from the cache.
+async function httpCacheWorks(win) {
+  return win.webContents.executeJavaScript(`(async () => {
+    const src = [...document.querySelectorAll('script[src]')].map((s) => s.src).find((s) => s.includes('/_next/static/'));
+    if (!src) return { checked: false, reason: 'no static script on the page' };
+    await fetch(src);
+    // Succeeds only if the browser can answer from its cache, without the network.
+    try {
+      const r = await fetch(src, { cache: 'only-if-cached', mode: 'same-origin' });
+      return { checked: true, fromCache: r.ok };
+    } catch (_e) {
+      return { checked: true, fromCache: false };
+    }
+  })()`).catch((err) => ({ checked: false, reason: String(err.message || err) }));
+}
+
 async function smokeCheck(win, url) {
   // Give the client-side app a moment to render, then report what loaded.
   await new Promise((r) => setTimeout(r, 4000));
   const info = await win.webContents.executeJavaScript(
     '(async () => ({ href: location.href, title: document.title, hasBridge: !!window.electron, mode: window.electron && window.electron.mode, sameOrigin: window.electron && window.electron.sameOrigin, printers: window.electron ? (await window.electron.getPrinters()).length : null, text: document.body.innerText.slice(0, 300) }))()',
   );
+  info.httpCache = await httpCacheWorks(win);
   if (cfg().mode !== 'server') return smokeReport({ ok: info.href.startsWith(url), stage: 'pos-loaded', info });
   const health = await server.health(cfg(), P).catch((e) => ({ error: e.message }));
   const license = await server.health(cfg(), P, '/api/license/status').catch((e) => ({ error: e.message }));

@@ -8,7 +8,9 @@ const { requirePermission } = require('../middleware/permissions');
 function createFilesRouter() {
   const router = express.Router();
   const root = getUploadsRoot();
-  const publicOptions = { index: false, dotfiles: 'deny', maxAge: '7d', fallthrough: false };
+  // Product image names carry an upload timestamp (utils/upload.js): a new
+  // image is a new URL, so tills keep them a year without asking again.
+  const publicOptions = { index: false, dotfiles: 'deny', maxAge: '365d', immutable: true, fallthrough: false };
   router.use('/products', (req, res, next) => {
     if (!/^\/[a-f0-9-]{36}\/[a-z0-9-]+\.webp$/i.test(req.path)) return res.sendStatus(404);
     return next();
