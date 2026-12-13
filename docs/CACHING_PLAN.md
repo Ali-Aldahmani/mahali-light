@@ -20,6 +20,17 @@ leaving customer data on shared tills.
 4. **Measure before and after** (request id + timing in the logs): keep a
    cache only if it shows a real gain.
 
+## No Redis (decided 13 Dec 2026)
+
+Caches live in the API process's memory. The desktop server is one API
+process on one PC; the data is small (settings, permissions, lists, under
+1 MB of catalogue). Redis has no supported Windows build and would be
+another service to bundle, supervise and update on every shop PC. When
+Docker runs several API instances, PostgreSQL `LISTEN/NOTIFY` (already the
+transport of the Socket.IO cluster adapter) tells the others to clear.
+Redis fits the online services (partner/admin portals, Phase 10), not the
+shop app.
+
 ## What exists today
 
 | Where | Cached now |
