@@ -165,6 +165,55 @@ describe.skipIf(!enabled)('presence and logout on real PostgreSQL', () => {
     await expect(connect(token)).rejects.toThrow('AUTH_SESSION_EXPIRED');
   });
 
+  it('signing out on one till keeps the user online on the other; signing out on both removes them for viewers', async () => {
+    const observer = await connect(adminToken);
+    const cashier = await makeUser('Cashier');
+    const tokenA = await login(cashier, 'till-1');
+    const tokenB = await login(cashier, 'till-2');
+    await connect(tokenA);
+    await connect(tokenB);
+    expect(await until(() => updatesFor(observer, cashier.id).some((e) => e.payload.entry?.sessionCount === 2))).toBe(true);
+    const listed = async () => (await request(baseUrl).get('/presence').auth(adminToken, { type: 'bearer' }))
+      .body.data.find((r) => r.userId === cashier.id) || null;
+
+    const before = updatesFor(observer, cashier.id).length;
+    expect((await request(baseUrl).post('/auth/logout').auth(tokenA, { type: 'bearer' })).status).toBe(200);
+    // Viewers are told at once: still online, now on one till.
+    expect(await until(() => updatesFor(observer, cashier.id).slice(before)
+      .some((e) => e.payload.entry?.sessionCount === 1 && e.payload.entry.pcIdentifier === 'till-2'))).toBe(true);
+    expect(await listed()).toMatchObject({ status: 'online', sessionCount: 1, pcIdentifier: 'till-2' });
+
+    const mid = updatesFor(observer, cashier.id).length;
+    expect((await request(baseUrl).post('/auth/logout').auth(tokenB, { type: 'bearer' })).status).toBe(200);
+    expect(await until(() => updatesFor(observer, cashier.id).slice(mid).some((e) => e.payload.entry === null))).toBe(true);
+    expect(await listed()).toBeNull();
+    const users = await request(baseUrl).get('/users').query({ search: cashier.username }).auth(adminToken, { type: 'bearer' });
+    expect(users.body.data.find((u) => u.id === cashier.id)?.isOnline).toBe(false);
+  });
+
+  it('a till that disappears without signing out (power cut) drops off the list; the session stays signed in', async () => {
+    const observer = await connect(adminToken);
+    const cashier = await makeUser('Cashier');
+    const token = await login(cashier);
+    const tab = await connect(token);
+    expect(await until(() => updatesFor(observer, cashier.id).some((e) => e.payload.entry?.status === 'online'))).toBe(true);
+    // Power cut / cable pulled: the TCP connection just stops. No close
+    // frame reaches the server; the till's side also stops answering pings.
+    const raw = tab.io.engine.transport.ws._socket;
+    tab.io.engine.transport.ws.removeAllListeners();
+    tab.io.engine.removeAllListeners();
+    raw.pause();
+    const cutAt = Date.now();
+    await wait(1000);
+    expect((await sessionRow(token)).status).toBe('online'); // the server cannot know yet
+    expect(await until(async () => (await sessionRow(token)).status === 'offline', 30000)).toBe(true);
+    // Ping interval 10 s + timeout 10 s: noticed within about 20 s.
+    expect(Date.now() - cutAt).toBeLessThan(26000);
+    raw.destroy();
+    expect(await until(() => updatesFor(observer, cashier.id).some((e) => e.payload.entry === null))).toBe(true);
+    expect((await sessionRow(token)).logout_at).toBeNull();
+  }, 40000);
+
   it('a heartbeat cannot bring a closed session back online', async () => {
     const cashier = await makeUser('Cashier');
     const token = await login(cashier);
