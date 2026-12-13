@@ -35,6 +35,11 @@ function getPool() {
         `-c lock_timeout=${durationSetting('PG_LOCK_TIMEOUT', '10s')}`,
         `-c idle_in_transaction_session_timeout=${durationSetting('PG_IDLE_IN_TX_TIMEOUT', '60s')}`,
         `-c statement_timeout=${durationSetting('PG_STATEMENT_TIMEOUT', '120s')}`,
+        // PostgreSQL's default (4) assumes spinning disks and made the POS
+        // search read the whole catalogue instead of its trigram indexes
+        // (migration 075): ~90 ms per barcode scan at 50 000 products, ~6 ms
+        // with 1.1, the usual SSD value.
+        `-c random_page_cost=${Number(process.env.PG_RANDOM_PAGE_COST) || 1.1}`,
       ].join(' '),
     });
 

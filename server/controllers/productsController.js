@@ -659,17 +659,21 @@ async function search(req, res, next) {
     if (term) {
       params.push(term);
       const i = params.length;
-      filters.push(`(
-        v.sku ILIKE $${i} OR v.barcode ILIKE $${i}
-        OR v.internal_barcode ILIKE $${i} OR v.supplier_barcode ILIKE $${i}
-        OR p.name ILIKE $${i} OR p.brand ILIKE $${i}
-        OR EXISTS (
-          SELECT 1 FROM product_variant_attributes pva
-            JOIN product_attribute_values av ON av.id = pva.attribute_value_id
-            JOIN product_attributes a ON a.id = av.attribute_id
-          WHERE pva.variant_id = v.id
-            AND (av.value ILIKE $${i} OR a.name ILIKE $${i})
-        )
+      // Three lookups, one per table, each answered by trigram indexes
+      // (migrations 022, 075). One OR across both tables made PostgreSQL
+      // read the whole catalogue on every keystroke and scan.
+      filters.push(`v.id IN (
+        SELECT sv.id FROM product_variants sv
+         WHERE sv.sku ILIKE $${i} OR sv.barcode ILIKE $${i}
+            OR sv.internal_barcode ILIKE $${i} OR sv.supplier_barcode ILIKE $${i}
+        UNION
+        SELECT pv.id FROM products sp JOIN product_variants pv ON pv.product_id = sp.id
+         WHERE sp.name ILIKE $${i} OR sp.brand ILIKE $${i}
+        UNION
+        SELECT pva.variant_id FROM product_variant_attributes pva
+          JOIN product_attribute_values av ON av.id = pva.attribute_value_id
+          JOIN product_attributes a ON a.id = av.attribute_id
+         WHERE av.value ILIKE $${i} OR a.name ILIKE $${i}
       )`);
     }
     if (categoryId) {
