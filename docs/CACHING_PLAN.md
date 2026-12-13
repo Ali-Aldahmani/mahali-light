@@ -1,6 +1,29 @@
 # Local caching plan
 
-_Drafted 13 Dec 2026 against `feat/electron-desktop`. Plan only; nothing here is built yet._
+_Drafted 13 Dec 2026 against `feat/electron-desktop`; built and measured the
+same day. See **Results** first: measuring changed the plan._
+
+## Results (13 Dec 2026)
+
+Measured on real PostgreSQL 17, over HTTP through the API, with seeded
+catalogues of 10 000 and 50 000 products.
+
+| Step | Outcome |
+|---|---|
+| 1. Product images | **Done.** Sent `public, max-age=1y, immutable` (names change with every upload); private files stay `no-store`. Test: `invoiceIntegrity` F10 |
+| 7. Desktop disk cache | **Checked, works.** The pinned self-signed HTTPS does not stop Chromium caching. The app's `--smoke` report has `httpCache.fromCache`, and the Desktop EXE workflow fails without it |
+| 2. Store settings | **Not built.** `getSettings()` costs 0.1 ms. A cache would save nothing a person could notice, and would add a way to sell at an old VAT rate |
+| 3. Permissions | **Not built.** `loadUserContext()` costs 0.5 ms per request. Same reasoning |
+| Search (found while measuring) | **Fixed at the source instead of cached.** It read the whole catalogue on every keystroke and scan. Migration 075 adds indexes, the query is split per table, and the pool uses an SSD cost setting. Scan: 26 → 4 ms at 10k, 128 → 11 ms at 50k; typing "cable" 111 → 53 ms at 50k. Test: `productSearch` |
+| 4. Reference lists on tills | **Not built.** The POS already loads categories once per screen; other lists open rarely, on 1–2 ms queries |
+| 5. Catalogue on tills | **Not built.** The till already keeps each scanned code in memory (cleared on stock changes) and waits 250 ms after typing. With scans at 4–11 ms, a synced copy of the catalogue on every till is more risk than gain. Revisit only if a shop with 50k+ products finds two-letter searches or browsing slow (~65–110 ms there; trigram indexes need three letters) |
+| 6. Report totals | Not measured yet; still only if a report is shown to be slow |
+
+So: no new in-memory caches; one HTTP cache, one search fix.
+
+---
+
+_The original plan follows._
 
 Goal: faster tills and less load on the server PC, **without** ever showing a
 wrong price, wrong stock or a signed-out user as signed in, and without
